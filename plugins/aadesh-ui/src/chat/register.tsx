@@ -3,6 +3,7 @@
 // <html> that mirror the plugin settings; this overlay renders nothing.
 import type { PluginApp } from "../plugin-app.ts";
 import "./app.css";
+import "./lucide-icons.css";
 import { useEffect } from "react";
 import { useSettings } from "@get-bb/plugin-sdk/app";
 import { rootAttributes } from "./settings";

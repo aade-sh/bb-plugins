@@ -21,16 +21,16 @@ export const chatSettings = {
   corners: {
     type: "select",
     label: "Chat · Corners",
-    description: "soft: BeautifulUI's rounded corners and pill buttons; square: 4px corners everywhere, pills included.",
+    description: "square: 4px corners everywhere, pills included; soft: BeautifulUI's rounded corners and pill buttons.",
     options: [...CORNERS],
-    default: "soft",
+    default: "square",
   },
   toolChips: {
     type: "select",
     label: "Chat · Tool call rows",
-    description: "surface: filled chip with a hairline; outline: hairline only; plain: no background or border.",
+    description: "plain: no background or border; outline: hairline only; surface: filled chip with a hairline.",
     options: [...CHIP_STYLES],
-    default: "surface",
+    default: "plain",
   },
   workRows: {
     type: "boolean",
@@ -102,6 +102,12 @@ export const chatSettings = {
     type: "boolean",
     label: "Chat · Unread marker",
     description: "Put NEW on the same line as the first unread row, in the success colour, without the rule line.",
+    default: true,
+  },
+  lucideIcons: {
+    type: "boolean",
+    label: "Chat · Lucide icons",
+    description: "Draw bb's message, composer, and footer icons (copy, edit, fork, link, more, plus, mic, folder, machine, branch, chevrons) as Lucide icons, like the sidebar and rail.",
     default: true,
   },
   messageActions: {

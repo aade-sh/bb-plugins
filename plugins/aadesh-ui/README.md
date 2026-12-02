@@ -4,7 +4,7 @@ All of aade-sh's bb UI in one plugin. It replaces five separate plugins:
 
 | Part | Was | What it does | Source |
 | --- | --- | --- | --- |
-| Chat | Beautiful Chat | Restyles bb's chat: composer, messages, work rows, banners, approval cards. Corners can be soft or square (4px). | `src/chat` |
+| Chat | Beautiful Chat | Restyles bb's chat: composer, messages, work rows, banners, approval cards. Corners are square (4px) by default, or soft. | `src/chat` |
 | Sidebar | aade-sh Sidebar | A calm, T3 Code–style thread list with sub-sessions, an icon rail drawn with Lucide icons, and a compact top bar (search and New thread). | `src/sidebar` |
 | Fonts | Fonts | Local font families and type tuning per browser, under Settings → Fonts. | `src/fonts` |
 | Keys | Bbium | Vimium-style keys: `f` hints, `j`/`k` and `d`/`u` scroll, `gg`/`G`, `i` for the composer. | `src/keys` |

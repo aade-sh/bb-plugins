@@ -7,7 +7,9 @@
                       (prompt bubbles code actions rows shimmer caret approval selection)
      data-bui-loader  drive | dots | orbit | coins | bb
      data-bui-chips   surface | outline | plain
-   With no attributes (settings still loading) everything uses its default. */
+     data-bui-corners square | soft
+   With no attributes (settings still loading) everything uses its default:
+   square corners and plain tool rows, so the first frame already matches. */
 
 :root {
   /* Preserve the hue of near-neutral themes in older Chromium versions. */
@@ -20,20 +22,6 @@
   --bui-ink: var(--foreground);
   --bui-ink-2: var(--muted-foreground);
   --bui-ink-3: var(--subtle-foreground);
-  --bui-radius-chip: 6px;
-  --bui-radius-control: 8px;
-  --bui-radius-card: 10px;
-  --bui-radius-window: 14px;
-  --bui-radius-bubble: 12px;
-  --bui-radius-code: 5px;
-  --bui-radius-pill: 999px;
-  --bui-shadow-soft: 0 1px 2px color-mix(in oklch, black 18%, transparent), 0 2px 6px color-mix(in oklch, black 10%, transparent);
-  --bui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* Corners (corners): "soft" keeps BeautifulUI's radii above; "square" sets every
-   corner this plugin draws to 4px, pills included. */
-:root[data-bui-corners="square"] {
   --bui-radius-chip: 4px;
   --bui-radius-control: 4px;
   --bui-radius-card: 4px;
@@ -41,6 +29,20 @@
   --bui-radius-bubble: 4px;
   --bui-radius-code: 4px;
   --bui-radius-pill: 4px;
+  --bui-shadow-soft: 0 1px 2px color-mix(in oklch, black 18%, transparent), 0 2px 6px color-mix(in oklch, black 10%, transparent);
+  --bui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Corners (corners): "square" (the default above) draws every corner this
+   plugin owns at 4px, pills included; "soft" brings back BeautifulUI's radii. */
+:root[data-bui-corners="soft"] {
+  --bui-radius-chip: 6px;
+  --bui-radius-control: 8px;
+  --bui-radius-card: 10px;
+  --bui-radius-window: 14px;
+  --bui-radius-bubble: 12px;
+  --bui-radius-code: 5px;
+  --bui-radius-pill: 999px;
 }
 
 @keyframes bui-fade-in { from { opacity: 0; } }
@@ -118,6 +120,77 @@
 :root:not([data-bui-off~="prompt"]) section[aria-label="Background commands"] [aria-label^="Background command"] {
   background-color: transparent;
   box-shadow: none;
+}
+
+/* The row under the prompt (project, machine, branch, plugin chips, approval
+   mode). BB's text there grows with the interface text size and stood larger
+   than the prompt's own 12px controls; it takes their size. */
+:root:not([data-bui-off~="prompt"]) [data-follow-up-composer-footer],
+:root:not([data-bui-off~="prompt"]) [data-follow-up-composer-footer] :is(.text-xs, .text-sm, .text-base),
+:root:not([data-bui-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]),
+:root:not([data-bui-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) :is(.text-xs, .text-sm, .text-base) {
+  font-size: 12px;
+}
+
+/* Square corners reach the pills in that row: the burn cost chip and the
+   context ring's button are rounded-full. */
+:root:not([data-bui-corners="soft"]):not([data-bui-off~="prompt"]) [data-follow-up-composer-footer] .rounded-full,
+:root:not([data-bui-corners="soft"]):not([data-bui-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) .rounded-full {
+  border-radius: var(--bui-radius-control);
+}
+
+/* One look for every item in that row, BB's and plugins' alike: 24px high,
+   12px regular text, 14px icons (12px chevrons), 6px inside, 4px corners, and a
+   fill only on hover. The burn chip keeps its fill only when it warns. Phones
+   keep the card layout below. */
+@media (min-width: 641px) {
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) {
+    padding-inline: 13px;
+  }
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) > div {
+    gap: 2px;
+  }
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button {
+    width: auto;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    margin: 0;
+    padding-inline: 6px;
+    gap: 6px;
+    border-radius: var(--bui-radius-control);
+    font-size: 12px;
+    font-weight: 400;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button:hover {
+    background-color: var(--bui-hover);
+  }
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button :is([data-icon-root], svg) {
+    width: 14px;
+    height: 14px;
+  }
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button :is([data-icon="ChevronDown"], [data-icon="ChevronUp"]) {
+    width: 12px;
+    height: 12px;
+  }
+  /* Icon-only buttons (side chat, the context ring) are square. */
+  :root:not([data-bui-off~="prompt"]) [data-follow-up-composer-footer] :is(button:not(:has(span)), button[aria-label^="Context window"]) {
+    width: 24px;
+    padding: 0;
+  }
+  /* The row is 24px and clips what falls outside it, so an open or focused
+     item's ring is drawn inside its edge rather than outside. */
+  :root:not([data-bui-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button:is([data-state="open"], :focus-visible) {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--ring);
+  }
+  :root:not([data-bui-off~="prompt"]) [data-follow-up-composer-footer] [data-burn-chip-button] b {
+    font-weight: 500;
+  }
+  :root:not([data-bui-off~="prompt"]) [data-follow-up-composer-footer] [data-burn-chip-button][data-tone="default"]:not(:hover) {
+    background-color: transparent;
+  }
 }
 
 /* Phone: BB collapses [data-follow-up-composer-footer] (max-height: 0, opacity: 0)
@@ -292,6 +365,13 @@
 }
 
 /* ── Message actions (messageActions): hover chips; spatial tooltips live in JS ─ */
+/* The time and other notes beside a message's actions. BB's text-xs grows with
+   the interface text size; they take the 11.5px of the other quiet notes. */
+:root:not([data-bui-off~="actions"]) [data-timeline-row-list] [data-message-action-metadata],
+:root:not([data-bui-off~="actions"]) [data-timeline-row-list] [data-message-action-metadata] :is(.text-xs, .text-sm) {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
 :root:not([data-bui-off~="actions"]) [data-message-column] button.size-5[aria-label] {
   border-radius: var(--bui-radius-chip);
 }
@@ -404,20 +484,31 @@
   font-size: 11.5px !important;
 }
 
-/* ── Tool call rows (toolChips): surface = fill + hairline, outline = hairline,
-      plain = BB's own row with no background or border ───────────────────────── */
-:root:not([data-bui-chips="plain"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+/* ── Tool call rows (toolChips): plain (default) = no background or border,
+      outline = hairline, surface = fill + hairline ───────────────────────────── */
+/* The box geometry is the same in every style, so "plain" only takes away the
+   fill and hairline: icons stay on the same line and rows keep their rhythm. */
+:root:not([data-bui-off~="rows"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
   > .rounded-md > .group\/timeline-row > button {
   margin-block: 2px;
   padding-inline: 8px;
+}
+:root:is([data-bui-chips="outline"], [data-bui-chips="surface"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+  > .rounded-md > .group\/timeline-row > button {
   box-shadow: 0 0 0 1px var(--bui-line);
 }
-:root:not([data-bui-chips="plain"]):not([data-bui-chips="outline"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+:root[data-bui-chips="surface"] [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
   > .rounded-md > .group\/timeline-row > button {
   background-color: var(--bui-surface);
 }
 
 /* ── Loading (loader): BeautifulUI's pixel loaders replace the pending row icon ── */
+/* "Working…" at the end of a live run is BB's plain text-sm label. It reads as a
+   pending work row: the rows' 12.5px, their loader before it (rules below). */
+:root:not([data-bui-off~="rows"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
+  gap: 6px;
+  font-size: 12.5px;
+}
 @property --bui-px-a { syntax: "<number>"; inherits: false; initial-value: 0.15; }
 @property --bui-px-b { syntax: "<number>"; inherits: false; initial-value: 0.15; }
 @property --bui-px-c { syntax: "<number>"; inherits: false; initial-value: 0.15; }
@@ -446,7 +537,8 @@
 :root:not([data-bui-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child) > svg {
   display: none;
 }
-:root:not([data-bui-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before {
+:root:not([data-bui-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bui-loader="bb"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
   --bui-px-on: var(--bui-ink);
   content: "";
   flex-shrink: 0;
@@ -456,7 +548,10 @@
 /* Drive (default): square pixels sweep diagonally. */
 :root:not([data-bui-loader]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bui-loader="drive"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bui-loader="coins"]:not([data-bui-coins-ready]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before {
+:root[data-bui-loader="coins"]:not([data-bui-coins-ready]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bui-loader]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bui-loader="drive"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bui-loader="coins"]:not([data-bui-coins-ready]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
   background:
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-b) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-c) * 100%), transparent) 0 0) 5px 0px / 4px 4px no-repeat,
@@ -474,7 +569,8 @@
     bui-px-d 650ms ease-in-out 270ms infinite;
 }
 /* Dots: the same sweep with round pixels. */
-:root[data-bui-loader="dots"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before {
+:root[data-bui-loader="dots"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bui-loader="dots"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
   background:
     radial-gradient(closest-side, color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-b) * 100%), transparent) 90%, transparent) 0px 0px / 4px 4px no-repeat,
     radial-gradient(closest-side, color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-c) * 100%), transparent) 90%, transparent) 5px 0px / 4px 4px no-repeat,
@@ -492,7 +588,8 @@
     bui-px-d 650ms ease-in-out 270ms infinite;
 }
 /* Orbit: one lit pixel walks the edge; the centre stays dim. */
-:root[data-bui-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before {
+:root[data-bui-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bui-loader="orbit"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
   background:
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-orb-0) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-orb-1) * 100%), transparent) 0 0) 5px 0px / 4px 4px no-repeat,
@@ -519,7 +616,8 @@
 @property --bui-coin-t { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --bui-coin-color { syntax: "<color>"; inherits: false; initial-value: #fff; }
 @keyframes bui-coin-t { to { --bui-coin-t: 1; } }
-:root[data-bui-loader="coins"][data-bui-coins-ready] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before {
+:root[data-bui-loader="coins"][data-bui-coins-ready] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bui-loader="coins"][data-bui-coins-ready] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
   --bui-coin-color: var(--bui-ink);
   background: paint(bui-coins);
   animation: bui-coin-t 10.472s linear infinite;
@@ -935,7 +1033,8 @@ ul)>li+li:before {
   [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
     transform: none;
   }
-  [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before {
+  [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+  .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
     animation: none !important;
   }
   section[data-testid="approval-banner"],

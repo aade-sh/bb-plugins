@@ -8,8 +8,8 @@ description: Beautiful Chat plugin — CSS restyle of BB's native chat (composer
 It changes how BB's native chat looks, not how it behaves. Every feature below
 has a setting (Settings → Plugins → aadesh UI, the "Chat ·" entries, or
 `bb plugin config aadesh-ui`): `loader` (drive | dots | orbit | coins | bb),
-`toolChips` (surface | outline | plain), `corners` (soft | square: 4px corners everywhere,
-pills included), and on/off switches `shimmer`,
+`toolChips` (plain, the default | outline | surface), `corners` (square, the default: 4px
+corners everywhere, pills included | soft), and on/off switches `shimmer`,
 `workRows`, `streamingCaret`, `approvalCard`, `promptBar`, `userBubbles`,
 `codeChips`, `selectionPill`, `messageActions`, `unreadMarker`, `mergedBanners`, `minimizeWhileRunning`, `treeLines`, `sideChatWidth`. Disable or remove it to revert
 everything: `bb plugin disable aadesh-ui` (this also turns off the sidebar, fonts, keys, and themes in the same plugin).
@@ -28,7 +28,7 @@ everything: `bb plugin disable aadesh-ui` (this also turns off the sidebar, font
   pixel-grid loader (static under reduced motion).
 - Streaming text: a caret trails the reply while a run is live and the reply is
   the latest row.
-- Tool chips: individual tool calls sit on hairline surfaces; details open with a
+- Tool rows: plain by default (no fill or border), or hairline/filled chips; details open with a
   300ms ease-out.
 - Approval card: permission and question banners are raised 10px cards that
   fade up; decisions are 27px pills; question options use hairline radios.
