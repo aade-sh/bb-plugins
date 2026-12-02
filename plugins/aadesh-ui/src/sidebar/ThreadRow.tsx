@@ -10,7 +10,6 @@ import {
   ThreadTitle,
   experimental_ProviderIcon as ProviderIcon,
   experimental_ThreadActionsContextMenu as ThreadActionsContextMenu,
-  experimental_ThreadRowMetadata as ThreadRowMetadata,
   type PluginThreadStatus,
 } from "@get-bb/plugin-sdk/app";
 import type { ListRow } from "./list-model.ts";
@@ -113,12 +112,9 @@ function BottomLine({
   return (
     <div className={LINE}>
       {place ? <LucideIcon name="laptop" className="size-3.5 shrink-0 opacity-70" /> : null}
+      {/* No row metadata (bb's slot, today only the pull request number): the PR
+          stays in the thread's Info panel, and the card stays calm. */}
       <span className="min-w-0 flex-1 truncate">{place}</span>
-      {/* bb's badges size their text from bb's own tokens, which grow with the
-          interface text size; hold them to this line's size. */}
-      <span className="flex min-w-0 shrink items-center overflow-hidden [&_*]:!text-[length:var(--aade-meta)] [&_*]:!leading-4">
-        <ThreadRowMetadata thread={row.thread} />
-      </span>
       {row.descendants.length > 0 ? (
         <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} />
       ) : null}

@@ -45,7 +45,7 @@ The marketplace entry resolves a tag range (`^0.3.0`) with the prefix
 then tag and push:
 
 ```fish
-git tag -a aadesh-ui/v0.3.1 -m "aadesh-ui 0.3.1"; and git push origin main --tags
+git tag -a aadesh-ui/v0.3.2 -m "aadesh-ui 0.3.2"; and git push origin main --tags
 ```
 
 A new minor version (`0.4.0`) also needs the `range` in `marketplace.json`

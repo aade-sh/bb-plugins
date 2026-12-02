@@ -27,8 +27,7 @@ the list.
   `2d`, `3w`, `4mo`, `1y`). A status another plugin sets shows as its words.
 - Title: always the full text color; medium weight while the thread is open,
   unread, working, or waiting for input, normal weight otherwise.
-- Bottom line: machine name, bb's row metadata (pull request badge), the
-  child-thread count, and the agent icon, which wears the thread's state: a
+- Bottom line: machine name, the child-thread count, and the agent icon, which wears the thread's state: a
   spinning ring while working or planning, a dashed ring while queued, and a
   corner badge for needs input (amber), failed (red), done and unread
   (green), or a draft (muted). Hovering the icon names the state
