@@ -37,6 +37,8 @@ Labels start with their part:
 - **Preview ·** `previewWidth` (20–200 characters, default 80),
   `previewCentered` (default on), `previewTopSpace` (0–256px, default 24).
   See `skills/preview-layout/SKILL.md`.
+- **Dev ·** `devSnapshots` (default off): lets the UI audit ask the page for
+  a scrambled snapshot. See "UI audit" below.
 
 Fonts keeps its choices in each browser (Settings → Fonts), so it has no
 plugin settings. Its saved choices from the old Fonts plugin carry over, as do
@@ -54,6 +56,27 @@ npm install && npm run typecheck
 Part-level detail: `skills/beautiful-chat/SKILL.md` (chat),
 `skills/aadesh-ui-sidebar/SKILL.md` (sidebar), `skills/bbium/SKILL.md` (keys),
 `docs/fonts-spec.md` (fonts).
+
+## UI audit
+
+A check of the live app against the design rules: text sizes only from the
+scale, no monospace in sans rows, corners at most 4px, no cut text, and bb
+icons drawn as Lucide. It works on page snapshots that the page scrambles
+before they leave it (every letter and digit replaced, pictures blanked), so no
+readable text is stored or read.
+
+With a bb window open, run from this folder:
+
+```fish
+npm run build; and scripts/ui-audit-remote.sh <ssh-host-of-bb-server> /tmp/aadesh-ui-audit
+```
+
+The script turns **Dev · Page snapshots** on for the run, asks the page for a
+snapshot (`snapshot.request`), fetches it (`snapshot.latest`), then turns the
+setting off again and deletes the server's copies (`snapshot.clear`). It
+audits the snapshot in headless Chromium with this checkout's `dist/app.css`,
+so a build is checked before it is deployed. `scripts/ui-audit.js` holds the
+rules and the zones.
 
 ## Licence
 

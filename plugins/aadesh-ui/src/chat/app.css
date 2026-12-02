@@ -45,6 +45,38 @@
   --bui-radius-pill: 999px;
 }
 
+/* ── Type zones: bb's text tokens, fixed inside the chrome ───────────────────── */
+/* bb's text-2xs/xs/sm/base classes read --text-2xs/xs/sm/base, which grow with
+   the interface size (the Fonts part sets them on <html>). Inside each chrome
+   zone the tokens are redefined once, so every bb element there, including
+   ones no rule below names (pills, labels, new components), takes the calm
+   scale: 11.5px notes, 12px controls, 12.5px rows. Message prose is outside
+   every zone and keeps the interface size. The per-element rules further down
+   stay as the second line; the zones close the gaps between them. */
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex),
+:root:not([data-bui-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex),
+:root:not([data-bui-off~="panel"]) section[data-info-section],
+:root:not([data-bui-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5,
+:root:not([data-bui-off~="panel"]) [data-thread-context-card] {
+  --text-2xs: 11.5px;
+  --text-xs: 12.5px;
+  --text-sm: 12.5px;
+  --text-base: 12.5px;
+}
+:root:not([data-bui-off~="prompt"]) :is([data-promptbox-action-row], [data-follow-up-composer-footer]),
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]),
+:root:not([data-bui-off~="chrome"]) :is([data-radix-popper-content-wrapper], .bb-app-toast, [data-testid="command-palette"]) {
+  --text-2xs: 11.5px;
+  --text-xs: 12px;
+  --text-sm: 12.5px;
+  --text-base: 12.5px;
+}
+:root:not([data-bui-off~="actions"]) [data-message-column] :is([data-message-action-metadata], .group\/message > .mb-1.justify-end) {
+  --text-2xs: 11.5px;
+  --text-xs: 11.5px;
+  --text-sm: 12px;
+}
+
 @keyframes bui-fade-in { from { opacity: 0; } }
 @keyframes bui-fade-up { from { opacity: 0; transform: translateY(8px); } }
 @keyframes bui-shimmer-text { from { background-position: 150% 0; } to { background-position: -50% 0; } }
@@ -543,6 +575,14 @@
   font-family: inherit;
   font-size: 11.5px;
   color: var(--bui-ink-3);
+}
+/* Thread and file mention pills inside a row head ("Sent to [P2 Cost row
+   writers]") are text-xs with their own padding: 13.7px text in a 22px pill
+   beside the row's 12.5px. In a row they take the row's size and height. */
+:root:not([data-bui-off~="rows"]) .group\/timeline-row > :is(button, div.inline-flex) .prompt-mention-pill {
+  padding-block: 0;
+  font-size: inherit;
+  line-height: 18px;
 }
 /* Status words in a row ("2 errors", "interrupted"): BB sets them in the code
    font, whose wide space pushed "errors" away from its number, and a code size

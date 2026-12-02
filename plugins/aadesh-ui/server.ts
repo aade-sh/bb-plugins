@@ -6,7 +6,10 @@ import { chatSettings } from "./src/chat/settings-def.ts";
 import { sidebarSettings } from "./src/sidebar/settings-def.ts";
 import { keysSettings } from "./src/keys/settings-def.ts";
 import { previewSettings } from "./src/preview/settings-def.ts";
+import { devSettings } from "./src/dev/settings-def.ts";
+import { registerSnapshots } from "./src/dev/server.ts";
 
 export default async function plugin(bb: BbPluginApi) {
-  bb.settings.define({ ...chatSettings, ...sidebarSettings, ...keysSettings, ...previewSettings });
+  bb.settings.define({ ...chatSettings, ...sidebarSettings, ...keysSettings, ...previewSettings, ...devSettings });
+  registerSnapshots(bb);
 }
