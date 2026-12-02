@@ -16,7 +16,7 @@
         "git": {
           "url": "https://github.com/aade-sh/bb-plugins.git",
           "subdir": "plugins/aadesh-ui",
-          "range": "^0.1.0",
+          "range": "^0.2.0",
           "tagPrefix": "aadesh-ui/"
         }
       }

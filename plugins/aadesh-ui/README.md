@@ -1,6 +1,6 @@
 # aadesh UI
 
-All of aade-sh's bb UI in one plugin. It replaces five separate plugins:
+All of aade-sh's bb UI in one plugin. It replaces six separate plugins:
 
 | Part | Was | What it does | Source |
 | --- | --- | --- | --- |
@@ -8,9 +8,10 @@ All of aade-sh's bb UI in one plugin. It replaces five separate plugins:
 | Sidebar | aade-sh Sidebar | A calm, T3 Code–style thread list with sub-sessions, an icon rail drawn with Lucide icons, and a compact top bar (search and New thread). | `src/sidebar` |
 | Fonts | Fonts | Local font families and type tuning per browser, under Settings → Fonts. | `src/fonts` |
 | Keys | Bbium | Vimium-style keys: `f` hints, `j`/`k` and `d`/`u` scroll, `gg`/`G`, `i` for the composer. | `src/keys` |
+| Preview | Preview Layout | Markdown file previews keep a maximum width (80 characters), centering, and top space (24px) whatever the colour scheme. | `src/preview` |
 | Themes | Flexoki | The Flexoki light and dark palettes with matching code themes. | `themes/` |
 
-`app.tsx` registers the four code parts; the themes are declared in
+`app.tsx` registers the five code parts; the themes are declared in
 `package.json` (`bb.themes`).
 
 ## Turn it on
@@ -21,7 +22,7 @@ bb plugin install path:.     # on the machine that runs the bb server
 
 Then, under **Settings → Appearance**: pick **aadesh UI** for **Sidebar**,
 **aadesh UI rail** for **Navigation**, and **Flexoki** under themes if you want
-it. Turn off the five old plugins, or each part runs twice.
+it. Turn off the six old plugins, or each part runs twice.
 
 ## Settings
 
@@ -33,6 +34,9 @@ Labels start with their part:
 - **Sidebar ·** `titleSize` (`13`–`16`, default `14`).
 - **Keys ·** `vimKeys`, `disabledKeys`, `hintCharacters`, `scrollStep`,
   `theme`, `customCss`. See `skills/bbium/SKILL.md`.
+- **Preview ·** `previewWidth` (20–200 characters, default 80),
+  `previewCentered` (default on), `previewTopSpace` (0–256px, default 24).
+  See `skills/preview-layout/SKILL.md`.
 
 Fonts keeps its choices in each browser (Settings → Fonts), so it has no
 plugin settings. Its saved choices from the old Fonts plugin carry over, as do
@@ -41,7 +45,7 @@ the sidebar's open/closed sub-session choices.
 ## Development
 
 ```sh
-npm test            # chat, sidebar, and keys tests; Node's built-in runner, no install needed
+npm test            # chat, sidebar, keys, and preview tests; Node's built-in runner, no install needed
 npm run test:fonts  # Fonts tests; needs npm install (vitest, jsdom)
 bb plugin build     # bundles dist/; needs no node_modules
 npm install && npm run typecheck

@@ -5,7 +5,8 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { chatSettings } from "./src/chat/settings-def.ts";
 import { sidebarSettings } from "./src/sidebar/settings-def.ts";
 import { keysSettings } from "./src/keys/settings-def.ts";
+import { previewSettings } from "./src/preview/settings-def.ts";
 
 export default async function plugin(bb: BbPluginApi) {
-  bb.settings.define({ ...chatSettings, ...sidebarSettings, ...keysSettings });
+  bb.settings.define({ ...chatSettings, ...sidebarSettings, ...keysSettings, ...previewSettings });
 }
