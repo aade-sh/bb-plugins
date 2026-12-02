@@ -45,14 +45,15 @@ function ChildRow({ entry }: { entry: ChildEntry }) {
         style={{ paddingLeft: 6 + entry.depth * DEPTH_INDENT_PX }}
         className={cx(
           "flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-[4px] pr-2 text-[length:var(--aade-meta)] leading-4 text-muted-foreground outline-none transition-colors duration-150",
-          "focus-visible:ring-1 focus-visible:ring-sidebar-ring",
+          "focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
           isActive ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/50",
         )}
       >
         {provider ? (
           <ProviderIcon providerKind="agent" provider={provider} aria-hidden className="size-3.5 shrink-0" />
         ) : (
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
+          // mx-1: the 6px dot takes the provider icon's 14px, so titles line up.
+          <span aria-hidden className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
         )}
         <span className={cx("min-w-0 flex-1 truncate", titleTone(thread, status, isActive))}>
           <ThreadTitle threadId={thread.id} />

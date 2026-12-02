@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-aadesh-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "aade-sh's bb UI in one plugin: the chat restyle, a calm T3-style sidebar and rail, local fonts, Vimium-style keys, and the Flexoki themes.",
   "license": "MIT",

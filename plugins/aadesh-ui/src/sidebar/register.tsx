@@ -1,5 +1,6 @@
 // Sidebar: a calm thread list after T3 Code's sidebar, plus the icon rail and its compact top bar.
 import type { PluginApp } from "../plugin-app.ts";
+import "./sidebar.css";
 import { ThreadList } from "./ThreadList.tsx";
 import { RailNavigation } from "./RailNavigation.tsx";
 import { TopBar } from "./TopBar.tsx";

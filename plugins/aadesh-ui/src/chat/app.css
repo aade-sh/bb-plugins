@@ -55,6 +55,15 @@
   max-width: 760px;
 }
 
+/* The "Replying to" note and its quote at the top of a side chat: the note at
+   the 11.5px of other quiet notes, the quote with the bubbles' corners. */
+:root:not([data-bui-off~="bubbles"]) [data-bb-plugin="side-chat"] [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) {
+  font-size: 11.5px;
+}
+:root:not([data-bui-off~="bubbles"]) [data-bb-plugin="side-chat"] [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) + div.rounded-md {
+  border-radius: var(--bui-radius-bubble);
+}
+
 /* ── Prompt bar (promptBar): raised field, 28px controls, filled send ─────────── */
 :root:not([data-bui-off~="prompt"]) [data-app-composer] form[data-promptbox] {
   border-radius: var(--bui-radius-window);
@@ -99,8 +108,28 @@
     color 150ms ease,
     transform 150ms var(--bui-ease-out);
 }
-:root:not([data-bui-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]):not(:has(> span)) {
+:root:not([data-bui-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]):not([aria-label="Send options"]):not(:has(> span)) {
   width: 28px;
+}
+/* Send and its options chevron form one tile. bb hides the chevron with w-0 and
+   aria-hidden; when it shows, the two halves meet with square inner edges. */
+:root:not([data-bui-off~="prompt"]) [data-promptbox-send-menu] {
+  border-radius: var(--bui-radius-control);
+}
+:root:not([data-bui-off~="prompt"]) [data-promptbox-send-menu] button[aria-label="Send options"] {
+  width: 24px;
+  min-width: 0;
+  padding: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+:root:not([data-bui-off~="prompt"]) [data-promptbox-send-menu] button[aria-label="Send options"][aria-hidden="true"] {
+  width: 0;
+  overflow: hidden;
+}
+:root:not([data-bui-off~="prompt"]) [data-promptbox-send-menu]:has(button[aria-label="Send options"]:not([aria-hidden="true"])) [data-promptbox-submit-action] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 :root:not([data-bui-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]):active {
   transform: scale(0.94);
@@ -193,6 +222,14 @@
   }
 }
 
+/* The Context window popup opened from the ring in that row. */
+:root:not([data-bui-off~="prompt"]) .\@container\/context-window {
+  border-radius: var(--bui-radius-card);
+}
+:root:not([data-bui-off~="prompt"]) .\@container\/context-window .text-xs {
+  font-size: 12px;
+}
+
 /* Phone: BB collapses [data-follow-up-composer-footer] (max-height: 0, opacity: 0)
    and hides full picker labels. Un-hiding opacity without restoring height used to
    paint empty chips under the keyboard; targeting [data-promptbox-shell] > div
@@ -278,6 +315,11 @@
   border-radius: var(--bui-radius-bubble);
   background-color: var(--bui-field);
   padding: 6px 12px;
+}
+/* The action row (time, copy, edit, …) sits right under the bubble; a 4px gap
+   keeps a button's hover or open fill from touching the bubble's edge. */
+:root:not([data-bui-off~="bubbles"]) [data-timeline-row-list] .group\/message.ml-auto > div > .rounded-xl + div {
+  margin-top: 4px;
 }
 /* The "Steer" label above a message. BB sizes it text-xs, which grows with the
    interface text size; it is a quiet note, so it takes the durations' 11.5px. */
@@ -365,6 +407,24 @@
 }
 
 /* ── Message actions (messageActions): hover chips; spatial tooltips live in JS ─ */
+/* The action row clips at its 20px height, so keyboard focus is an inset ring
+   on the hover fill instead of bb's outline outside the button. */
+:root:not([data-bui-off~="actions"]) [data-message-column] button.size-5:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--ring);
+  background-color: var(--bui-hover);
+}
+/* The message "More" menu (a portal, outside the timeline): 4px card corners,
+   12px items, and its time at 11.5px like the time beside the actions. */
+:root:not([data-bui-off~="actions"]) [role="menu"]:has([data-message-metadata]) {
+  border-radius: var(--bui-radius-card);
+}
+:root:not([data-bui-off~="actions"]) [role="menu"]:has([data-message-metadata]) [role="menuitem"] {
+  font-size: 12px;
+}
+:root:not([data-bui-off~="actions"]) [role="menu"] [data-message-metadata] {
+  font-size: 11.5px;
+}
 /* The time and other notes beside a message's actions. BB's text-xs grows with
    the interface text size; they take the 11.5px of the other quiet notes. */
 :root:not([data-bui-off~="actions"]) [data-timeline-row-list] [data-message-action-metadata],
@@ -411,11 +471,11 @@
 }
 /* At the top level, a Thought row keeps its icon on the text column; its inner
    space goes outward, so the hover box is even on both sides, like a chip's. */
-:root:not([data-bui-off~="rows"]) [data-timeline-row-list="top-level"] > [data-timeline-row-id*="reasoning"] .group\/timeline-row > button {
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*="reasoning"] .group\/timeline-row > button {
   margin-inline-start: -8px;
   padding-inline: 8px;
 }
-:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > button .text-sm,
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) .text-sm,
 :root:not([data-bui-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm,
 :root:not([data-bui-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm .text-sm {
   font-size: 12.5px;
@@ -426,13 +486,13 @@
     transition-duration: 0ms;
   }
 }
-:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > .grid > .overflow-hidden > div {
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div {
   margin-left: 14px;
   padding-left: 12px;
   border-left: 1px solid var(--bui-line);
 }
-:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > .grid,
-:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > .grid > .overflow-hidden > div {
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid,
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div {
   transition-duration: 300ms;
   transition-timing-function: var(--bui-ease-out);
 }
@@ -470,8 +530,9 @@
   line-height: 22px;
   opacity: 1;
 }
-:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > button .tabular-nums {
-  font-family: var(--font-mono, ui-monospace), ui-monospace, "SF Mono", monospace;
+:root:not([data-bui-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) .tabular-nums {
+  /* The row's own font with even-width digits: no monospace inside a sans row. */
+  font-family: inherit;
   font-size: 11.5px;
   color: var(--bui-ink-3);
 }
@@ -645,10 +706,10 @@
 
 /* ── Streaming caret (streamingCaret): trails the reply while the run is live ── */
 :root:not([data-bui-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
-  [data-timeline-row-list="top-level"] > [data-timeline-row-id*=":assistant:"]:last-child [data-markdown-preview]
+  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id]) [data-markdown-preview]
   > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
 :root:not([data-bui-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
-  [data-timeline-row-list="top-level"] > [data-timeline-row-id*=":assistant:"]:last-child [data-markdown-preview]
+  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id]) [data-markdown-preview]
   > :is(ul, ol):last-child > li:last-child::after {
   content: "";
   display: inline-block;
@@ -670,14 +731,14 @@
   box-shadow: 0 0 0 1px var(--bui-line), var(--bui-shadow-soft);
   animation: bui-fade-up 380ms var(--bui-ease-out) both;
 }
-:root:not([data-bui-off~="approval"]) section[data-testid$="-banner"] > div:first-child {
+:root:not([data-bui-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) > div:first-child {
   border-color: var(--bui-line);
 }
-:root:not([data-bui-off~="approval"]) section[data-testid$="-banner"] h3 {
+:root:not([data-bui-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) h3 {
   font-size: 14px;
   color: var(--bui-ink);
 }
-:root:not([data-bui-off~="approval"]) section[data-testid$="-banner"] button.inline-flex.whitespace-nowrap {
+:root:not([data-bui-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap {
   height: 27px;
   padding-inline: 12px;
   border-radius: var(--bui-radius-pill);
@@ -687,7 +748,7 @@
     opacity 150ms ease,
     transform 150ms var(--bui-ease-out);
 }
-:root:not([data-bui-off~="approval"]) section[data-testid$="-banner"] button.inline-flex.whitespace-nowrap:not(:disabled):active {
+:root:not([data-bui-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap:not(:disabled):active {
   transform: scale(0.96);
 }
 :root:not([data-bui-off~="approval"]) section[data-testid="user-question-banner"] fieldset button.w-full.items-start {
@@ -707,6 +768,15 @@
 }
 :root:not([data-bui-off~="approval"]) section[data-testid="user-question-banner"] fieldset button.w-full.items-start > span.size-4.bg-primary {
   box-shadow: none;
+}
+:root:not([data-bui-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) > div:first-child button[aria-controls][aria-expanded] {
+  border-radius: var(--bui-radius-control);
+}
+/* Option shortcuts are kbd: the Fonts code size (!important) made them larger
+   than the option labels beside them. */
+:root:not([data-bui-off~="approval"]) section[data-testid="user-question-banner"] fieldset button kbd {
+  font-family: inherit;
+  font-size: 11.5px !important;
 }
 :root:not([data-bui-off~="approval"]) section[data-testid="user-question-banner"] fieldset textarea {
   border-color: transparent;
@@ -756,29 +826,44 @@
    other, and only the outer corners round. The chrome stays on the banners rather
    than the stack, so anything else in there (a plugin strip) keeps its own space
    instead of becoming an empty row, and nothing is clipped. */
-:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid:has(> section[aria-label]) {
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid:has(> section[aria-label]:not([data-testid$="-banner"])) {
   gap: 0;
 }
-:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label] {
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) {
   border: 1px solid var(--bui-line);
   border-radius: 0;
   background-color: var(--bui-surface);
   box-shadow: none;
 }
-:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not(:first-of-type) {
+/* Neighbouring banners share an edge; only the ends of a run of them round, so
+   a question or approval card between them never joins the stack. */
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) + section[aria-label]:not([data-testid$="-banner"]) {
   margin-top: -1px;
 }
-:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:first-of-type {
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]):not(section[aria-label]:not([data-testid$="-banner"]) + section[aria-label]:not([data-testid$="-banner"])) {
   border-top-left-radius: var(--bui-radius-card);
   border-top-right-radius: var(--bui-radius-card);
 }
-:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:last-of-type {
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]):not(:has(+ section[aria-label]:not([data-testid$="-banner"]))) {
   border-bottom-left-radius: var(--bui-radius-card);
   border-bottom-right-radius: var(--bui-radius-card);
 }
-/* Anything that is not a banner keeps the stack's original spacing. */
-:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid:has(> section[aria-label]) > :not(section[aria-label]):not([data-bb-plugin-root]) {
+/* Anything that is not a banner keeps the stack's original 8px spacing:
+   approval and question cards, and plugin strips. */
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid:has(> section[aria-label]:not([data-testid$="-banner"])) > :not(section[aria-label]:not([data-testid$="-banner"])):not([data-bb-plugin-root]) {
   margin-block: 8px;
+}
+/* Banner text takes the composer's 12px; timers and model names the 11.5px of
+   other quiet notes, in the row's font (the model name was code font). */
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) .text-xs {
+  font-size: 12px;
+}
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) .tabular-nums {
+  font-size: 11.5px;
+}
+:root:not([data-bui-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) .font-mono.text-2xs[title^="Model:"] {
+  font-family: inherit;
+  font-size: 11.5px !important;
 }
 
 /* ── Minimize while running (minimizeWhileRunning) ───────────────────────────── */
@@ -884,11 +969,11 @@ ul)>li+li:before {
   margin-left: 7px;
   padding-left: 16px;
 }
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id] {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id] {
   position: relative;
 }
 /* Trunk. */
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:not(:last-child)::after {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:not(:last-child)::after {
   content: "";
   position: absolute;
   top: 0;
@@ -899,11 +984,11 @@ ul)>li+li:before {
   pointer-events: none;
 }
 /* The first row's trunk reaches up to meet the header. */
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:first-child:not(:last-child)::after {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child:not(:last-child)::after {
   top: -4px;
 }
 /* Elbow: just the curve; the trunk supplies the straight part. */
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]::before {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]::before {
   content: "";
   position: absolute;
   top: 8px;
@@ -916,26 +1001,26 @@ ul)>li+li:before {
   pointer-events: none;
 }
 /* The last row has no trunk, so its elbow carries the straight part itself. */
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:last-child::before {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:last-child::before {
   top: 0;
   height: 14px;
 }
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:first-child:last-child::before {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child:last-child::before {
   top: -4px;
   height: 18px;
 }
 /* Current node: the running row's curve, and the path above it, light up. */
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:has(.animate-shine)::before {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine)::before {
   border-color: var(--bui-tree-lit);
 }
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:has(~ [data-timeline-row-id] .animate-shine)::after {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(~ [data-timeline-row-id] .animate-shine)::after {
   background: var(--bui-tree-lit);
 }
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-row-id]:has(.animate-shine):not(:last-child)::after {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine):not(:last-child)::after {
   background: linear-gradient(var(--bui-tree-lit) 0 14px, var(--bui-tree-dim) 14px);
 }
 /* Compact work rows' straight guide line would double up with the tree. */
-:root:not([data-bui-off~="tree"]) [data-timeline-row-list] .group\/timeline-row > .grid > .overflow-hidden > div:has(> [data-timeline-row-list="bundle"]) {
+:root:not([data-bui-off~="tree"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div:has(> [data-timeline-row-list="bundle"]) {
   margin-left: 0;
   padding-left: 8px;
   border-left: 0;
@@ -975,7 +1060,7 @@ ul)>li+li:before {
   font-size: 14px;
 }
 /* Expanded details keep their own line under the label. */
-:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row > .grid {
+:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row + .grid {
   order: 2;
   flex-basis: 100%;
 }
@@ -1029,7 +1114,7 @@ ul)>li+li:before {
   [data-promptbox] [data-promptbox-submit-action]:not(:disabled):active,
   [data-promptbox-action-row] button:not([data-promptbox-submit-action]):active,
   [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) button:active,
-  section[data-testid$="-banner"] button.inline-flex.whitespace-nowrap:not(:disabled):active,
+  section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap:not(:disabled):active,
   [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
     transform: none;
   }

@@ -25,7 +25,7 @@ export function TopBar({ controlSize }: ExperimentalSidebarHeaderProps) {
     // (--aade-inset), these paddings line the search icon up with the cards'
     // project chip and the New thread icon with their status and agent icons
     // (measured in the desktop app).
-    <div style={style} className="flex w-full min-w-0 items-center gap-1 pr-[calc(var(--aade-inset,8px)-2px)]">
+    <div data-aade-header-search="" style={style} className="flex w-full min-w-0 items-center gap-1 pr-[calc(var(--aade-inset,8px)-2px)]">
       <SearchInput
         value={query}
         onChange={setQuery}

@@ -25,10 +25,12 @@ MAP = {
     "Copy": "copy",
     "CornerDownRight": "corner-down-right",
     "Edit": "pencil",
+    "FileDiff": "file-diff",
     "Folder": "folder",
     "FolderOpen": "folder-open",
     "Fork": "git-fork",
     "GitBranch": "git-branch",
+    "GitMerge": "git-merge",
     "Laptop": "laptop",
     "Link": "link",
     "ListTodo": "list-todo",
@@ -39,6 +41,9 @@ MAP = {
     "Plus": "plus",
     "SideChat": "messages-square",
     "Target": "target",
+    "TextWrap": "text-wrap",
+    "UserRound": "user-round",
+    "Zap": "zap",
 }
 
 STROKE_WIDTH = "1.75"  # the sidebar and rail's Lucide stroke

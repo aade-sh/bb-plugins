@@ -12,7 +12,7 @@ import { buildRows, dividersAbove, type ListRow } from "./list-model.ts";
 import { isExpanded } from "./expand-model.ts";
 import { listMessage } from "./status-model.ts";
 import { typeScale } from "./type-scale.ts";
-import { cx, useExpandChoices, useHasTopBar, useNow, useSearchQuery, useSideInsets, useWorkingSince } from "./hooks.ts";
+import { useExpandChoices, useHasTopBar, useNow, useSearchQuery, useSideInsets, useWorkingSince } from "./hooks.ts";
 import { ListSearchRow } from "./SearchField.tsx";
 import { ThreadRow } from "./ThreadRow.tsx";
 import { ListContext, type ListContextValue, type Provider } from "./row-parts.tsx";
@@ -41,8 +41,9 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
     <ListContext.Provider value={context}>
       <div
         ref={listRef}
+        data-aade-list=""
         style={{ ...typeScale(values?.titleSize), ...LIST_INSETS } as CSSProperties}
-        className={cx("flex flex-col pb-3", hasTopBar && "pt-1")}
+        className="flex flex-col pb-3"
       >
         {hasTopBar ? null : <ListSearchRow value={query} onChange={setQuery} />}
         {withLayout(rows, activeThreadId, choices).map(({ row, expanded, showDivider }) => (

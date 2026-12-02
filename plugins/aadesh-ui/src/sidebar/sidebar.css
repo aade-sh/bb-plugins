@@ -1,0 +1,10 @@
+/* Header search vs the list's own search row. The header registers itself in an
+   effect, after the list's first render, so the list could paint its fallback
+   search row for one frame. These rules follow the header's presence in the
+   same sidebar instead, from the first frame. */
+[data-sidebar="sidebar"]:has([data-aade-header-search]) [data-aade-list-search] {
+  display: none;
+}
+[data-sidebar="sidebar"]:has([data-aade-header-search]) [data-aade-list] {
+  padding-top: 4px;
+}

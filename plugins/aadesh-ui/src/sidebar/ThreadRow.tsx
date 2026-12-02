@@ -56,7 +56,8 @@ export function ThreadRow({ row, expanded, showDivider, onToggleChildren }: Thre
           data-aade-card=""
           className={cx(
             "flex cursor-pointer flex-col gap-1 rounded-[4px] px-2.5 py-2.5 outline-none transition-colors duration-150",
-            "focus-visible:ring-1 focus-visible:ring-sidebar-ring",
+            // Inset: with a classic scroll bar the card reaches the scroll area's edge.
+            "focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
             isActive ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/50",
           )}
         >

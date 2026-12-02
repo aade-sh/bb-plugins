@@ -52,7 +52,7 @@ export function SearchInput({ value, onChange, className }: SearchInputProps) {
 /** The list's own search row, used only when the top bar is not on screen. Stays put while the list scrolls. */
 export function ListSearchRow({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <div className="sticky top-0 z-10 bg-sidebar pb-1.5 pt-1">
+    <div data-aade-list-search="" className="sticky top-0 z-10 bg-sidebar pb-1.5 pt-1">
       <SearchInput value={value} onChange={onChange} className="h-8 px-2.5" />
     </div>
   );
