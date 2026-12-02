@@ -1,22 +1,21 @@
 # bb-plugins
 
-Personal, audited copies of every third-party bb plugin in use. One repo,
-one owner: no code here is pulled from the community marketplace at install
-time. See `AUDIT.md` for the security review of each vendored version and
+Personal, audited copies of every third-party bb plugin in use, plus
+aadesh-ui, my own UI plugin. One repo, one owner: no code here is pulled from
+the community marketplace at install time. See `AUDIT.md` for the security review of each vendored version and
 `provenance.json` for the exact upstream commit each copy came from.
 
 ## Layout
 
 ```
-plugins/           one directory per plugin, verbatim upstream source
+plugins/           one directory per plugin
+  aadesh-ui/       own plugin: chat restyle, sidebar and rail, fonts, keys,
+                   Flexoki themes (merged from beautiful-chat, fonts, bbium,
+                   flexoki; see provenance.json)
   agent-board/     github.com/aaronphifer/bb-plugin-agent-board
   agent-traces/    github.com/charpeni/bb-plugins (plugins/agent-traces)
-  beautiful-chat/  github.com/diip3sh/bb-plugin-beautiful-chat
-  bb-sidebar/     own fork: github.com/aade-sh/bb-sidebar (upstream: yusuf8834)
-  bbium/           github.com/kuringer/bb-plugin-bbium
+  bb-sidebar/      own fork: github.com/aade-sh/bb-sidebar (upstream: yusuf8834)
   burn/            github.com/kalindudc/burn
-  flexoki/         github.com/ponomr/bb-plugin-flexoki
-  fonts/           github.com/gtramontina/bb-plugin-fonts
 .bb/plugins.json   bb collection manifest (lets bb resolve --plugin <name>)
 provenance.json    upstream URL, version, tag, commit, license per plugin
 AUDIT.md           security audit report, dated, per pinned commit
@@ -33,7 +32,7 @@ Your own marketplace (browse, install, and update through bb's plugin UI):
 bb marketplace add "git:https://github.com/aade-sh/bb-plugins.git@main"
 ```
 
-`marketplace.json` at the repo root indexes all eight plugins. Each entry
+`marketplace.json` at the repo root indexes all five plugins. Each entry
 resolves a tag range (`^x.y.z`) with a per-plugin tag prefix
 (`<name>/vX.Y.Z`), so a version reaches bb only after you re-vendor it,
 tag it, and push. `bb marketplace refresh aadesh-plugins` re-reads the
@@ -101,4 +100,5 @@ and `upstream` at the original.
 
 - agent-board: installed 0.7.0; upstream also has 0.7.1.
 - burn: installed 0.9.4; upstream also has 0.10.0.
-- bbium, flexoki, fonts: installed version equals upstream latest.
+- bbium, flexoki, fonts: installed version equaled upstream latest. Since
+  2026-12-02 they live on inside aadesh-ui, with beautiful-chat.

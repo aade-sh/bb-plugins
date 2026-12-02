@@ -3,6 +3,46 @@
   "vendoredAt": "2026-11-19",
   "plugins": [
     {
+      "name": "aadesh-ui",
+      "own": true,
+      "note": "Own plugin (2026-12-02), not a vendored copy. It merges the vendored copies below, which were removed from plugins/; their code lives on in plugins/aadesh-ui/src. Credits and licenses: plugins/aadesh-ui/THIRD_PARTY_NOTICES.md.",
+      "license": "MIT",
+      "mergedFrom": [
+        {
+          "name": "beautiful-chat",
+          "upstream": "https://github.com/diip3sh/bb-plugin-beautiful-chat",
+          "version": "0.1.2",
+          "commit": "f0c0220082f7ba625fb3ae650385b9be91576f8e",
+          "license": "MIT",
+          "note": "chat: vendored at this commit, then changed in this repo through tag beautiful-chat/v0.1.5"
+        },
+        {
+          "name": "bbium",
+          "upstream": "https://github.com/kuringer/bb-plugin-bbium",
+          "version": "0.1.5",
+          "commit": "8c188913a656c4136ad0b881f94540b34f63c80c",
+          "license": "MIT",
+          "note": "keys"
+        },
+        {
+          "name": "fonts",
+          "upstream": "https://github.com/gtramontina/bb-plugin-fonts",
+          "version": "0.2.0",
+          "commit": "729d1f41430b7aca41b7bb52db234cb607288abb",
+          "license": "MIT",
+          "note": "fonts"
+        },
+        {
+          "name": "flexoki",
+          "upstream": "https://github.com/ponomr/bb-plugin-flexoki",
+          "version": "0.1.5",
+          "commit": "ced199cef6948919d449560a7a2f5cb7af70f9e6",
+          "license": "MIT",
+          "note": "themes"
+        }
+      ]
+    },
+    {
       "name": "agent-board",
       "upstream": "https://github.com/aaronphifer/bb-plugin-agent-board",
       "version": "0.7.0",
@@ -32,24 +72,6 @@
       "installedFrom": "path: (bb-managed workspace checkout of the aade-sh fork, server machine yavin)"
     },
     {
-      "name": "bbium",
-      "upstream": "https://github.com/kuringer/bb-plugin-bbium",
-      "version": "0.1.5",
-      "tag": "v0.1.5",
-      "commit": "8c188913a656c4136ad0b881f94540b34f63c80c",
-      "license": "MIT",
-      "installedFrom": "git:https://github.com/kuringer/bb-plugin-bbium.git@semver:^0.1.4"
-    },
-    {
-      "name": "beautiful-chat",
-      "upstream": "https://github.com/diip3sh/bb-plugin-beautiful-chat",
-      "version": "0.1.2",
-      "tag": "v0.1.2",
-      "commit": "f0c0220082f7ba625fb3ae650385b9be91576f8e",
-      "license": "MIT",
-      "installedFrom": "bb-community marketplace (beautiful-chat, range ^0.1.0); uninstalled before this audit, vendored at the tag the range resolves to"
-    },
-    {
       "name": "burn",
       "upstream": "https://github.com/kalindudc/burn",
       "version": "0.9.4",
@@ -57,24 +79,6 @@
       "commit": "9b27b3e049b0191d51e4e2fcdd5b2a974e006a69",
       "license": "MIT",
       "installedFrom": "git:https://github.com/kalindudc/burn.git@semver:>=0.4.0 <1.0.0"
-    },
-    {
-      "name": "flexoki",
-      "upstream": "https://github.com/ponomr/bb-plugin-flexoki",
-      "version": "0.1.5",
-      "tag": "v0.1.5",
-      "commit": "ced199cef6948919d449560a7a2f5cb7af70f9e6",
-      "license": "MIT",
-      "installedFrom": "git:https://github.com/ponomr/bb-plugin-flexoki.git@semver:^0.1.0"
-    },
-    {
-      "name": "fonts",
-      "upstream": "https://github.com/gtramontina/bb-plugin-fonts",
-      "version": "0.2.0",
-      "tag": "v0.2.0",
-      "commit": "729d1f41430b7aca41b7bb52db234cb607288abb",
-      "license": "MIT",
-      "installedFrom": "git:https://github.com/gtramontina/bb-plugin-fonts.git@semver:^0.2.0"
     }
   ]
 }

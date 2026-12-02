@@ -1,5 +1,9 @@
 # Security audit — 2026-11-19
 
+> 2026-12-02: beautiful-chat, bbium, flexoki, and fonts were merged into
+> `plugins/aadesh-ui` and removed from `plugins/`. Their sections below audit
+> the code aadesh-ui started from; see `provenance.json` for the commits.
+
 Audited by an agent, at the request of the repository owner. Scope: every
 non-builtin bb plugin installed on the bb server (machine `yavin`) at audit
 time, plus `beautiful-chat`, which the owner had installed from the
