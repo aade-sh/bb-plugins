@@ -1,0 +1,96 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { buildRows } from "./list-model.ts";
+import { makeThread } from "./test-threads.ts";
+
+const projects = [
+  { id: "proj_a", name: "cardboard", isPersonal: false, href: "/p/a", settingsHref: "/p/a/settings" },
+];
+
+const ids = (rows: ReturnType<typeof buildRows>) => rows.map((row) => row.thread.id);
+
+describe("buildRows", () => {
+  it("puts pinned threads first in pin order, then the most recently updated", () => {
+    const threads = [
+      makeThread({ id: "old", updatedAt: 1 }),
+      makeThread({ id: "pin-b", isPinned: true, pinSortKey: "b", updatedAt: 9 }),
+      makeThread({ id: "new", updatedAt: 5 }),
+      makeThread({ id: "pin-a", isPinned: true, pinSortKey: "a", updatedAt: 2 }),
+    ];
+    assert.deepEqual(ids(buildRows(threads, projects, "")), ["pin-a", "pin-b", "new", "old"]);
+  });
+
+  it("leaves out archived and hidden threads", () => {
+    const threads = [
+      makeThread({ id: "kept" }),
+      makeThread({ id: "archived", isArchived: true }),
+      makeThread({ id: "hidden", isHidden: true }),
+    ];
+    assert.deepEqual(ids(buildRows(threads, projects, "")), ["kept"]);
+  });
+
+  it("folds a child into its visible parent", () => {
+    const threads = [makeThread({ id: "parent" }), makeThread({ id: "child", parentThreadId: "parent" })];
+    const rows = buildRows(threads, projects, "");
+    assert.deepEqual(ids(rows), ["parent"]);
+    assert.deepEqual(rows[0].descendants.map((entry) => entry.thread.id), ["child"]);
+  });
+
+  it("keeps a row for a child whose parent is archived", () => {
+    const threads = [
+      makeThread({ id: "parent", isArchived: true }),
+      makeThread({ id: "child", parentThreadId: "parent" }),
+    ];
+    assert.deepEqual(ids(buildRows(threads, projects, "")), ["child"]);
+  });
+
+  it("lists sub-sessions in tree order, oldest child first, with their depth", () => {
+    const threads = [
+      makeThread({ id: "parent" }),
+      makeThread({ id: "late", parentThreadId: "parent", createdAt: 5 }),
+      makeThread({ id: "early", parentThreadId: "parent", createdAt: 1 }),
+      makeThread({ id: "grandchild", parentThreadId: "early", createdAt: 9 }),
+    ];
+    const [row] = buildRows(threads, projects, "");
+    assert.deepEqual(
+      row.descendants.map((entry) => [entry.thread.id, entry.depth]),
+      [["early", 0], ["grandchild", 1], ["late", 0]],
+    );
+  });
+
+  it("keeps a parent whose child matches the search, and marks it to open", () => {
+    const threads = [
+      makeThread({ id: "parent", displayTitle: "Product cost" }),
+      makeThread({ id: "child", parentThreadId: "parent", displayTitle: "ClickHouse on dev" }),
+    ];
+    const rows = buildRows(threads, projects, "clickhouse");
+    assert.deepEqual(ids(rows), ["parent"]);
+    assert.equal(rows[0].childMatchesQuery, true);
+    assert.equal(buildRows(threads, projects, "cardboard")[0].childMatchesQuery, false);
+  });
+
+  it("searches title, project, branch, and machine, ignoring case and spaces", () => {
+    const threads = [
+      makeThread({ id: "by-title", displayTitle: "Pricing card" }),
+      makeThread({ id: "by-branch", environment: branch("ci/windows") }),
+      makeThread({ id: "by-host", host: { id: "h1", name: "Yavin" } }),
+      makeThread({ id: "other", projectId: "proj_b" }),
+    ];
+    assert.deepEqual(ids(buildRows(threads, projects, " PRICING ")), ["by-title"]);
+    assert.deepEqual(ids(buildRows(threads, projects, "windows")), ["by-branch"]);
+    assert.deepEqual(ids(buildRows(threads, projects, "yavin")), ["by-host"]);
+    assert.equal(buildRows(threads, projects, "cardboard").length, 3);
+  });
+});
+
+function branch(branchName: string) {
+  return {
+    id: "env_1",
+    name: null,
+    branchName,
+    path: null,
+    isWorktree: true,
+    providerId: null,
+    workspaceDisplayKind: null,
+  };
+}

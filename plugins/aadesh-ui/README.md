@@ -1,0 +1,58 @@
+# aadesh UI
+
+All of aade-sh's bb UI in one plugin. It replaces five separate plugins:
+
+| Part | Was | What it does | Source |
+| --- | --- | --- | --- |
+| Chat | Beautiful Chat | Restyles bb's chat: composer, messages, work rows, banners, approval cards. Corners can be soft or square (4px). | `src/chat` |
+| Sidebar | aade-sh Sidebar | A calm, T3 Code–style thread list with sub-sessions, an icon rail drawn with Lucide icons, and a compact top bar (search and New thread). | `src/sidebar` |
+| Fonts | Fonts | Local font families and type tuning per browser, under Settings → Fonts. | `src/fonts` |
+| Keys | Bbium | Vimium-style keys: `f` hints, `j`/`k` and `d`/`u` scroll, `gg`/`G`, `i` for the composer. | `src/keys` |
+| Themes | Flexoki | The Flexoki light and dark palettes with matching code themes. | `themes/` |
+
+`app.tsx` registers the four code parts; the themes are declared in
+`package.json` (`bb.themes`).
+
+## Turn it on
+
+```sh
+bb plugin install path:.     # on the machine that runs the bb server
+```
+
+Then, under **Settings → Appearance**: pick **aadesh UI** for **Sidebar**,
+**aadesh UI rail** for **Navigation**, and **Flexoki** under themes if you want
+it. Turn off the five old plugins, or each part runs twice.
+
+## Settings
+
+One list under Settings → Plugins → aadesh UI, or `bb plugin config aadesh-ui`.
+Labels start with their part:
+
+- **Chat ·** the Beautiful Chat switches (`loader`, `toolChips`, `corners`,
+  `workRows`, `promptBar`, …). See `skills/beautiful-chat/SKILL.md`.
+- **Sidebar ·** `titleSize` (`13`–`16`, default `14`).
+- **Keys ·** `vimKeys`, `disabledKeys`, `hintCharacters`, `scrollStep`,
+  `theme`, `customCss`. See `skills/bbium/SKILL.md`.
+
+Fonts keeps its choices in each browser (Settings → Fonts), so it has no
+plugin settings. Its saved choices from the old Fonts plugin carry over, as do
+the sidebar's open/closed sub-session choices.
+
+## Development
+
+```sh
+npm test            # chat, sidebar, and keys tests; Node's built-in runner, no install needed
+npm run test:fonts  # Fonts tests; needs npm install (vitest, jsdom)
+bb plugin build     # bundles dist/; needs no node_modules
+npm install && npm run typecheck
+```
+
+Part-level detail: `skills/beautiful-chat/SKILL.md` (chat),
+`skills/aadesh-ui-sidebar/SKILL.md` (sidebar), `skills/bbium/SKILL.md` (keys),
+`docs/fonts-spec.md` (fonts).
+
+## Licence
+
+MIT. Parts come from MIT-licensed plugins by Diip3sh (Beautiful Chat), Gustavo
+Tramontina (Fonts), Andrej Kostal (Bbium), and Steph Ango with Alex Ponomar
+(Flexoki), plus Lucide icons; see THIRD_PARTY_NOTICES.md.
