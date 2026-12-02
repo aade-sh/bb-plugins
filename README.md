@@ -40,15 +40,15 @@ reload aadesh-ui` after each build.
 
 ## Release
 
-The marketplace entry resolves a tag range (`^0.2.0`) with the prefix
+The marketplace entry resolves a tag range (`^0.3.0`) with the prefix
 `aadesh-ui/`. To release, bump `version` in `plugins/aadesh-ui/package.json`,
 then tag and push:
 
 ```fish
-git tag -a aadesh-ui/v0.2.1 -m "aadesh-ui 0.2.1"; and git push origin main --tags
+git tag -a aadesh-ui/v0.3.1 -m "aadesh-ui 0.3.1"; and git push origin main --tags
 ```
 
-A new minor version (`0.3.0`) also needs the `range` in `marketplace.json`
+A new minor version (`0.4.0`) also needs the `range` in `marketplace.json`
 raised. `bb marketplace refresh aadesh-plugins` re-reads the catalog.
 
 ## Vendoring a third-party plugin

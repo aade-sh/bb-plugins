@@ -1,7 +1,6 @@
 // Pieces shared by thread cards and sub-session rows.
-import { createContext, useContext, type MouseEvent } from "react";
+import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import {
-  experimental_ThreadStatusGlyph as ThreadStatusGlyph,
   experimental_resolveThreadStatus as resolveThreadStatus,
   useBbNavigate,
   useSidebarThreadDraft,
@@ -10,9 +9,8 @@ import {
   type PluginSidebarThread,
   type PluginThreadStatus,
 } from "@get-bb/plugin-sdk/app";
-import { rowStatusView, shortSpan, statusDuration, type StatusTone } from "./status-model.ts";
+import { rowStatusTitle, rowStatusView, rowTime } from "./status-model.ts";
 import { workingStart, type WorkingSince } from "./working-since.ts";
-import { cx } from "./hooks.ts";
 
 export type Provider = PluginProvidersState["providers"][number];
 
@@ -70,29 +68,50 @@ export function titleTone(thread: PluginSidebarThread, status: PluginThreadStatu
   return wantsLook ? "font-medium text-foreground" : "text-foreground";
 }
 
-const TONE_CLASS: Record<StatusTone, string> = {
-  working: "text-[color:var(--timeline-accent,var(--primary))]",
-  success: "text-[color:var(--success)]",
-  attention: "text-[color:var(--attention)]",
-  error: "text-[color:var(--destructive-text)]",
-  muted: "text-muted-foreground",
-};
-
-/** A status word while something is happening ("Working 11m", "Done"); otherwise the age ("3h"). */
-export function StatusOrAge({ thread, status }: { thread: PluginSidebarThread; status: PluginThreadStatus }) {
+/** The row's time and its status word, worked out once for a row. */
+export function useRowTime(thread: PluginSidebarThread, status: PluginThreadStatus) {
   const { now, workingSince } = useListContext();
   const view = rowStatusView(status);
-  if (!view) return <span className="shrink-0 tabular-nums">{shortSpan(thread.updatedAt, now)}</span>;
-  const duration = view.showDuration ? statusDuration(workingStart(thread, workingSince), now) : null;
+  const time = rowTime(view, thread.updatedAt, workingStart(thread, workingSince), now);
+  return { view, time, title: rowStatusTitle(view, time) };
+}
+
+/**
+ * The right end of a row: only a time ("12m", "3h"). A status another plugin set
+ * on the row (bb resolves which one wins) shows as its own words instead.
+ */
+export function RowTime({ thread, status }: { thread: PluginSidebarThread; status: PluginThreadStatus }) {
+  const { time, title } = useRowTime(thread, status);
+  if (status.rowStatus) return <span className="shrink-0 truncate">{status.rowStatus.label}</span>;
   return (
-    <span className={cx("flex shrink-0 items-center gap-1", TONE_CLASS[view.tone])} aria-label={status.label ?? view.label}>
-      <ThreadStatusGlyph indicator={status.indicator} rowStatus={status.rowStatus} size="compact" />
-      <span aria-hidden>{view.label}</span>
-      {duration ? (
-        <span aria-hidden className="tabular-nums">
-          {duration}
-        </span>
-      ) : null}
+    <span className="shrink-0 tabular-nums" title={title}>
+      {time}
+    </span>
+  );
+}
+
+/**
+ * The agent icon wears the thread's state: a spinning ring while it works, a
+ * dashed ring while queued, a corner badge when it needs you (amber), failed
+ * (red), finished unread (green), or holds a draft. The word is in the tooltip
+ * and the accessible name. sidebar.css draws the marks.
+ */
+export function AgentMark({
+  thread,
+  status,
+  agentName,
+  children,
+}: {
+  thread: PluginSidebarThread;
+  status: PluginThreadStatus;
+  agentName: string | null;
+  children: ReactNode;
+}) {
+  const { view, title } = useRowTime(thread, status);
+  const label = agentName ? `${agentName} · ${title}` : title;
+  return (
+    <span data-aade-mark={view?.mark ?? undefined} title={label} aria-label={label} role="img" className="relative inline-flex shrink-0">
+      {children}
     </span>
   );
 }

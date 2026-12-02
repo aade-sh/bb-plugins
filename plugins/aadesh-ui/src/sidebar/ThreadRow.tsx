@@ -17,7 +17,7 @@ import type { ListRow } from "./list-model.ts";
 import { monogram } from "./monogram.ts";
 import { ChildRows } from "./ChildRows.tsx";
 import { LucideIcon } from "./LucideIcon.tsx";
-import { StatusOrAge, titleTone, useListContext, useOpenThread, useResolvedStatus, type Provider } from "./row-parts.tsx";
+import { AgentMark, RowTime, titleTone, useListContext, useOpenThread, useResolvedStatus, type Provider } from "./row-parts.tsx";
 import { cx } from "./hooks.ts";
 
 export interface ThreadRowProps {
@@ -67,6 +67,7 @@ export function ThreadRow({ row, expanded, showDivider, onToggleChildren }: Thre
           </div>
           <BottomLine
             row={row}
+            status={status}
             provider={providerById.get(thread.providerId) ?? null}
             expanded={expanded}
             onToggleChildren={onToggleChildren}
@@ -90,18 +91,20 @@ function TopLine({ row, status }: { row: ListRow; status: PluginThreadStatus }) 
       {row.thread.isPinned ? <LucideIcon name="pin" aria-label="Pinned" className="size-3 shrink-0 opacity-70" /> : null}
       <span className="min-w-0 truncate">{row.projectName ?? "No project"}</span>
       <span className="flex-1" />
-      <StatusOrAge thread={row.thread} status={status} />
+      <RowTime thread={row.thread} status={status} />
     </div>
   );
 }
 
 function BottomLine({
   row,
+  status,
   provider,
   expanded,
   onToggleChildren,
 }: {
   row: ListRow;
+  status: PluginThreadStatus;
   provider: Provider | null;
   expanded: boolean;
   onToggleChildren: () => void;
@@ -119,9 +122,13 @@ function BottomLine({
       {row.descendants.length > 0 ? (
         <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} />
       ) : null}
-      {provider ? (
-        <ProviderIcon providerKind="agent" provider={provider} aria-label={provider.displayName} className="size-3.5 shrink-0" />
-      ) : null}
+      <AgentMark thread={row.thread} status={status} agentName={provider?.displayName ?? null}>
+        {provider ? (
+          <ProviderIcon providerKind="agent" provider={provider} aria-hidden className="size-3.5 shrink-0" />
+        ) : (
+          <span aria-hidden className="m-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
+        )}
+      </AgentMark>
     </div>
   );
 }

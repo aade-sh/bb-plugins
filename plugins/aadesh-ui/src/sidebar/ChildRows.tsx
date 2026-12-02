@@ -8,7 +8,7 @@ import {
   experimental_ThreadActionsContextMenu as ThreadActionsContextMenu,
 } from "@get-bb/plugin-sdk/app";
 import type { ChildEntry } from "./list-model.ts";
-import { StatusOrAge, titleTone, useListContext, useOpenThread, useResolvedStatus } from "./row-parts.tsx";
+import { AgentMark, RowTime, titleTone, useListContext, useOpenThread, useResolvedStatus } from "./row-parts.tsx";
 import { cx } from "./hooks.ts";
 
 /** Each level of nesting below a direct child moves in this far. */
@@ -49,16 +49,18 @@ function ChildRow({ entry }: { entry: ChildEntry }) {
           isActive ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/50",
         )}
       >
-        {provider ? (
-          <ProviderIcon providerKind="agent" provider={provider} aria-hidden className="size-3.5 shrink-0" />
-        ) : (
+        <AgentMark thread={thread} status={status} agentName={provider?.displayName ?? null}>
+          {provider ? (
+            <ProviderIcon providerKind="agent" provider={provider} aria-hidden className="size-3.5 shrink-0" />
+          ) : (
           // mx-1: the 6px dot takes the provider icon's 14px, so titles line up.
-          <span aria-hidden className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
-        )}
+            <span aria-hidden className="mx-1 my-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
+          )}
+        </AgentMark>
         <span className={cx("min-w-0 flex-1 truncate", titleTone(thread, status, isActive))}>
           <ThreadTitle threadId={thread.id} />
         </span>
-        <StatusOrAge thread={thread} status={status} />
+        <RowTime thread={thread} status={status} />
       </a>
     </ThreadActionsContextMenu>
   );

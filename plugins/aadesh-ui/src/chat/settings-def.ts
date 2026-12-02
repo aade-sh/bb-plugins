@@ -104,6 +104,18 @@ export const chatSettings = {
     description: "Put NEW on the same line as the first unread row, in the success colour, without the rule line.",
     default: true,
   },
+  appChrome: {
+    type: "boolean",
+    label: "Chat · App chrome",
+    description: "The rest of bb at the same scale: menus, dialogs, tooltips, toasts, the command palette, file tabs and previews, Settings and Plugins pages. 12px text, 11.5px notes, 4px corners, rings inside clipped edges.",
+    default: true,
+  },
+  threadPanel: {
+    type: "boolean",
+    label: "Chat · Thread panel",
+    description: "The Info tab beside the chat at the chat's sizes: 12.5px rows and values, 12px section headings, 11.5px details, 4px badges and pills.",
+    default: true,
+  },
   lucideIcons: {
     type: "boolean",
     label: "Chat · Lucide icons",

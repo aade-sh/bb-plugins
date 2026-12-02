@@ -22,13 +22,17 @@ the list.
 ## What a row shows
 
 - Top line: two-letter project mark, a pin icon for pinned threads, the
-  project name, then a status word (Working, Planning, Needs input, Done,
-  Failed, Queued, Send failed, Draft) or the thread's age (`now`, `5m`, `3h`,
-  `2d`, `3w`, `4mo`, `1y`). Working and Planning add how long ("Working 11m").
+  project name, then only a time: how long a working thread has worked (`<1m`,
+  `12m`), otherwise how long ago the thread last changed (`now`, `5m`, `3h`,
+  `2d`, `3w`, `4mo`, `1y`). A status another plugin sets shows as its words.
 - Title: always the full text color; medium weight while the thread is open,
   unread, working, or waiting for input, normal weight otherwise.
 - Bottom line: machine name, bb's row metadata (pull request badge), the
-  child-thread count, and the agent icon.
+  child-thread count, and the agent icon, which wears the thread's state: a
+  spinning ring while working or planning, a dashed ring while queued, and a
+  corner badge for needs input (amber), failed (red), done and unread
+  (green), or a draft (muted). Hovering the icon names the state
+  ("Claude Code · Working · 12m").
 
 Threads are separated by a hairline divider, left out next to the open thread
 and under a hovered card.
@@ -36,7 +40,8 @@ and under a hovered card.
 ## Sub-sessions
 
 Child threads show as one-line rows under their parent card (indented, small
-text: agent icon, title, status or age; grandchildren indent further). The
+text: agent icon with the same ring or badge, title, time; grandchildren
+indent further). The
 count on the card (`⑂ 5 ▾`) shows or hides them, remembered per browser. With
 no saved choice, a card opens while a sub-session is working, waiting for
 input, or unread, or when a search matches only a sub-session; the open

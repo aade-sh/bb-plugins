@@ -28,6 +28,8 @@ export const TOGGLES = {
   minimizeWhileRunning: "minimize",
   treeLines: "tree",
   lucideIcons: "icons",
+  threadPanel: "panel",
+  appChrome: "chrome",
 } as const;
 
 export function rootAttributes(values: Record<string, unknown>) {

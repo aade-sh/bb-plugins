@@ -1,17 +1,23 @@
-// Pure status and time text for the right end of a row's top line.
-// A row shows a status word while something is happening; otherwise its age.
+// Pure status and time rules for a row. The state shows on the agent icon (a
+// ring while working, a corner badge when it needs you, failed, or is done);
+// the right end of the row shows only a time. The word stays in a tooltip.
 import type { PluginSidebarThreadIndicator } from "@get-bb/plugin-sdk/app";
 
 export type StatusTone = "working" | "success" | "attention" | "error" | "muted";
+
+/** What the agent icon wears: a spinning ring, a dashed ring, or a corner badge. */
+export type AgentMark = "working" | "queued" | "attention" | "error" | "success" | "draft";
 
 export interface StatusView {
   label: string;
   tone: StatusTone;
   /** Add how long the thread has been in this state ("Working 11m"). */
   showDuration: boolean;
+  /** The mark on the agent icon; null for none. */
+  mark: AgentMark | null;
 }
 
-const WORKING: StatusView = { label: "Working", tone: "working", showDuration: true };
+const WORKING: StatusView = { label: "Working", tone: "working", showDuration: true, mark: "working" };
 
 const STATUS_BY_INDICATOR: Partial<Record<PluginSidebarThreadIndicator, StatusView>> = {
   runtime: WORKING,
@@ -19,13 +25,13 @@ const STATUS_BY_INDICATOR: Partial<Record<PluginSidebarThreadIndicator, StatusVi
   "background-agent": WORKING,
   "background-command": WORKING,
   workflow: WORKING,
-  "plan-mode": { label: "Planning", tone: "working", showDuration: true },
-  "waiting-for-input": { label: "Needs input", tone: "attention", showDuration: false },
-  "unread-success": { label: "Done", tone: "success", showDuration: false },
-  "unread-error": { label: "Failed", tone: "error", showDuration: false },
-  "queued-waiting": { label: "Queued", tone: "muted", showDuration: false },
-  "queued-failed": { label: "Send failed", tone: "error", showDuration: false },
-  draft: { label: "Draft", tone: "muted", showDuration: false },
+  "plan-mode": { label: "Planning", tone: "working", showDuration: true, mark: "working" },
+  "waiting-for-input": { label: "Needs input", tone: "attention", showDuration: false, mark: "attention" },
+  "unread-success": { label: "Done", tone: "success", showDuration: false, mark: "success" },
+  "unread-error": { label: "Failed", tone: "error", showDuration: false, mark: "error" },
+  "queued-waiting": { label: "Queued", tone: "muted", showDuration: false, mark: "queued" },
+  "queued-failed": { label: "Send failed", tone: "error", showDuration: false, mark: "error" },
+  draft: { label: "Draft", tone: "muted", showDuration: false, mark: "draft" },
 };
 
 /** Null means "show the thread's age instead". Unknown indicators count as none. */
@@ -41,7 +47,7 @@ export function rowStatusView(resolved: {
   indicator: string;
   rowStatus: { label: string } | null;
 }): StatusView | null {
-  if (resolved.rowStatus) return { label: resolved.rowStatus.label, tone: "muted", showDuration: false };
+  if (resolved.rowStatus) return { label: resolved.rowStatus.label, tone: "muted", showDuration: false, mark: null };
   return statusView(resolved.indicator);
 }
 
@@ -82,4 +88,23 @@ export function shortSpan(fromMs: number, nowMs: number): string {
 export function statusDuration(statusChangedAt: number | undefined, nowMs: number): string | null {
   if (!statusChangedAt) return null;
   return shortSpan(statusChangedAt, nowMs);
+}
+
+/**
+ * The time at the right end of a row. A working thread shows how long it has
+ * worked ("12m", or "<1m" in its first minute); every other thread shows how
+ * long ago it last changed ("3h"), which for one waiting on you is how long it
+ * has waited.
+ */
+export function rowTime(view: StatusView | null, updatedAt: number, workingStart: number | undefined, nowMs: number): string {
+  if (view?.showDuration && workingStart) {
+    const span = shortSpan(workingStart, nowMs);
+    return span === "now" ? "<1m" : span;
+  }
+  return shortSpan(updatedAt, nowMs);
+}
+
+/** The tooltip and accessible name: "Working · 12m", "Needs input · 4m", "3h". */
+export function rowStatusTitle(view: StatusView | null, time: string): string {
+  return view ? `${view.label} · ${time}` : time;
 }

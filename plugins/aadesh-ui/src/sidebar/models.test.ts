@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { shortSpan, statusDuration, statusView } from "./status-model.ts";
+import { rowStatusTitle, rowTime, shortSpan, statusDuration, statusView } from "./status-model.ts";
 import { parseTitleSize, typeScale } from "./type-scale.ts";
 import { monogram } from "./monogram.ts";
 
@@ -63,5 +63,36 @@ describe("monogram", () => {
   it("marks a missing project name with ?", () => {
     assert.equal(monogram(null), "?");
     assert.equal(monogram("  "), "?");
+  });
+});
+
+describe("agent marks and row times", () => {
+  const now = 1_000 * MINUTE;
+
+  it("marks each state on the agent icon", () => {
+    assert.equal(statusView("runtime")?.mark, "working");
+    assert.equal(statusView("plan-mode")?.mark, "working");
+    assert.equal(statusView("waiting-for-input")?.mark, "attention");
+    assert.equal(statusView("unread-error")?.mark, "error");
+    assert.equal(statusView("unread-success")?.mark, "success");
+    assert.equal(statusView("queued-waiting")?.mark, "queued");
+    assert.equal(statusView("draft")?.mark, "draft");
+  });
+
+  it("shows how long a working thread has worked, <1m in its first minute", () => {
+    const working = statusView("runtime");
+    assert.equal(rowTime(working, now - 5 * MINUTE, now - 12 * MINUTE, now), "12m");
+    assert.equal(rowTime(working, now, now - 20_000, now), "<1m");
+  });
+
+  it("falls back to the age when there is no start time or no work", () => {
+    assert.equal(rowTime(statusView("runtime"), now - 3 * MINUTE, undefined, now), "3m");
+    assert.equal(rowTime(statusView("waiting-for-input"), now - 4 * MINUTE, undefined, now), "4m");
+    assert.equal(rowTime(null, now - 3 * 60 * MINUTE, undefined, now), "3h");
+  });
+
+  it("keeps the word in the tooltip", () => {
+    assert.equal(rowStatusTitle(statusView("runtime"), "12m"), "Working · 12m");
+    assert.equal(rowStatusTitle(null, "3h"), "3h");
   });
 });

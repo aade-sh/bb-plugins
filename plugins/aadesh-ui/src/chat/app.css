@@ -328,6 +328,12 @@
   color: var(--bui-ink-3);
 }
 
+/* Thread, file, and agent mention pills (in messages, the composer, titles) are
+   rounded-full; square corners reach them too. */
+:root:not([data-bui-corners="soft"]) .prompt-mention-pill {
+  border-radius: var(--bui-radius-chip);
+}
+
 /* Keep BB's light-mode mention gradient without Chromium's pink tint. */
 :root:not(.dark) [data-timeline-row-list] .prompt-mention-pill {
   --pill-surface: linear-gradient(
@@ -349,7 +355,7 @@
 /* BB wraps fenced blocks in a card with a wrap/copy header. Keep that chrome:
    one hairline card, a 32px toolbar (language + chips), then the code flush
    underneath — not a second rounded pre nested inside the wrapper. */
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) {
   --bui-code-header: 32px;
   overflow: hidden;
   border-color: transparent;
@@ -357,7 +363,7 @@
   background-color: var(--bui-inset);
   box-shadow: 0 0 0 1px var(--bui-line);
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child {
   align-items: center;
   height: var(--bui-code-header);
   min-height: var(--bui-code-header);
@@ -365,16 +371,18 @@
   border-bottom: 1px solid var(--bui-line);
   background-color: var(--bui-surface);
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child > span {
-  font-size: 11px;
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child > span {
+  /* The label is font-mono; the Fonts code size (!important) made it code-sized. */
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--bui-ink-3);
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child > span:empty::before {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child > span:empty::before {
   content: "Code";
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button {
   width: 24px;
   height: 24px;
   min-width: 24px;
@@ -385,20 +393,20 @@
     color 150ms ease,
     transform 150ms var(--bui-ease-out);
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
   transform: scale(0.94);
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button[aria-pressed="true"] {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button[aria-pressed="true"] {
   background-color: var(--bui-hover);
   color: var(--bui-ink);
 }
 @media (hover: hover) and (pointer: fine) {
-  :root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:hover {
+  :root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:hover {
     background-color: var(--bui-hover);
     color: var(--bui-ink);
   }
 }
-:root:not([data-bui-off~="code"]) [data-timeline-row-list] [data-markdown-preview] pre {
+:root:not([data-bui-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] pre {
   margin: 0;
   padding: 10px 12px 12px;
   border-radius: 0;
@@ -563,6 +571,35 @@
   background-color: var(--bui-surface);
 }
 
+/* "Thinking…" (and "Working…" with details) after a sent message: bb draws a
+   full row head there, but after the row list, so the rules above, which start
+   at [data-timeline-row-list], miss it. It gets the same head: 12.5px, centred,
+   and the pixel loader (rules below) in place of bb's icon. */
+:root:not([data-bui-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: 2px;
+  border-radius: var(--bui-radius-control);
+}
+:root:not([data-bui-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:root:not([data-bui-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) :is(.text-sm, .text-xs) {
+  font-size: 12.5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-bui-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > button:hover {
+    background-color: var(--bui-hover);
+  }
+}
+
+:root:not([data-bui-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine) svg[data-icon-root] {
+  display: none;
+}
+
 /* ── Loading (loader): BeautifulUI's pixel loaders replace the pending row icon ── */
 /* "Working…" at the end of a live run is BB's plain text-sm label. It reads as a
    pending work row: the rows' 12.5px, their loader before it (rules below). */
@@ -599,7 +636,8 @@
   display: none;
 }
 :root:not([data-bui-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root:not([data-bui-loader="bb"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
+:root:not([data-bui-loader="bb"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root:not([data-bui-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
   --bui-px-on: var(--bui-ink);
   content: "";
   flex-shrink: 0;
@@ -612,7 +650,10 @@
 :root[data-bui-loader="coins"]:not([data-bui-coins-ready]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
 :root:not([data-bui-loader]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bui-loader="drive"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-:root[data-bui-loader="coins"]:not([data-bui-coins-ready]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
+:root[data-bui-loader="coins"]:not([data-bui-coins-ready]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root:not([data-bui-loader]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bui-loader="drive"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bui-loader="coins"]:not([data-bui-coins-ready]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
   background:
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-b) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-c) * 100%), transparent) 0 0) 5px 0px / 4px 4px no-repeat,
@@ -631,7 +672,8 @@
 }
 /* Dots: the same sweep with round pixels. */
 :root[data-bui-loader="dots"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bui-loader="dots"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
+:root[data-bui-loader="dots"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bui-loader="dots"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
   background:
     radial-gradient(closest-side, color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-b) * 100%), transparent) 90%, transparent) 0px 0px / 4px 4px no-repeat,
     radial-gradient(closest-side, color-mix(in oklab, var(--bui-px-on) calc(var(--bui-px-c) * 100%), transparent) 90%, transparent) 5px 0px / 4px 4px no-repeat,
@@ -650,7 +692,8 @@
 }
 /* Orbit: one lit pixel walks the edge; the centre stays dim. */
 :root[data-bui-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bui-loader="orbit"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
+:root[data-bui-loader="orbit"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bui-loader="orbit"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
   background:
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-orb-0) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
     linear-gradient(color-mix(in oklab, var(--bui-px-on) calc(var(--bui-orb-1) * 100%), transparent) 0 0) 5px 0px / 4px 4px no-repeat,
@@ -678,7 +721,8 @@
 @property --bui-coin-color { syntax: "<color>"; inherits: false; initial-value: #fff; }
 @keyframes bui-coin-t { to { --bui-coin-t: 1; } }
 :root[data-bui-loader="coins"][data-bui-coins-ready] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bui-loader="coins"][data-bui-coins-ready] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
+:root[data-bui-loader="coins"][data-bui-coins-ready] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bui-loader="coins"][data-bui-coins-ready] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
   --bui-coin-color: var(--bui-ink);
   background: paint(bui-coins);
   animation: bui-coin-t 10.472s linear infinite;
@@ -817,6 +861,167 @@
 }
 :root:not([data-bui-off~="selection"]) [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) span[aria-hidden="true"] {
   background-color: var(--bui-line-strong);
+}
+
+/* ── Thread panel (threadPanel): the Info tab beside the chat ──────────────── */
+/* bb sizes the panel with text-xs and text-2xs, which grow with the interface
+   size; at 16px the 96px label column cut off "Environment", "Merge base" and
+   "Pull request". The panel takes the chat's scale: 12.5px rows and values,
+   12px section headings, 11.5px details (ages, counts, "Files changed").
+   Property rows are bb's shared dt/dd pair; sections are [data-info-section]. */
+:root:not([data-bui-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5,
+:root:not([data-bui-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5 :is(.text-xs, .text-sm),
+:root:not([data-bui-off~="panel"]) section[data-info-section] :is(.text-xs, .text-sm) {
+  font-size: 12.5px;
+}
+:root:not([data-bui-off~="panel"]) section[data-info-section] h3.text-xs {
+  font-size: 12px;
+}
+:root:not([data-bui-off~="panel"]) section[data-info-section] .text-2xs,
+:root:not([data-bui-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5 .text-2xs {
+  font-size: 11.5px;
+}
+/* Count badges beside headings, the heading's toggle, and pills in values
+   (the pull request's "Open") take the 4px corners. Commit dots stay round:
+   they sit in section bodies, not beside headings or in values. */
+:root:not([data-bui-corners="soft"]):not([data-bui-off~="panel"]) section[data-info-section] :is(h3 + span.rounded-full, h3 button > span.rounded-full, h3 button),
+:root:not([data-bui-corners="soft"]):not([data-bui-off~="panel"]) dd.m-0.text-xs.leading-5 a[aria-label^="Pull request "] .rounded-full.border {
+  border-radius: var(--bui-radius-control);
+}
+/* The pull request link (number, state badge, checks) refuses to shrink; in a
+   narrow panel it wraps onto a second line instead of being cut. */
+:root:not([data-bui-off~="panel"]) dd.m-0.text-xs.leading-5 a[aria-label^="Pull request "] {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  overflow: visible;
+}
+:root:not([data-bui-off~="panel"]) dd.m-0.text-xs.leading-5 > span:has(> a[aria-label^="Pull request "]) {
+  height: auto;
+  min-height: 20px;
+}
+/* The floating thread context card shares the Info rows' kit: the same sizes,
+   4px card and row corners. */
+:root:not([data-bui-off~="panel"]) [data-thread-context-card] {
+  border-radius: var(--bui-radius-card);
+}
+:root:not([data-bui-off~="panel"]) [data-thread-context-card-section] h3 {
+  font-size: 12px;
+}
+:root:not([data-bui-off~="panel"]) [data-thread-context-card-row] {
+  font-size: 12.5px;
+}
+:root:not([data-bui-off~="panel"]) [data-thread-context-card-row-trailing] {
+  font-size: 11.5px;
+}
+:root:not([data-bui-off~="panel"]) [data-thread-context-card] .rounded-md:has(> [data-thread-context-card-row]) {
+  border-radius: var(--bui-radius-control);
+}
+
+/* ── App chrome (appChrome): the rest of bb at the chat's scale ──────────────── */
+/* Focus that bb hides or clips. The Files search drops its ring
+   (focus-visible:ring-0); open file tabs sit in a 28px scroller that clips a
+   ring drawn outside them; the compact Recents expander shows focus only as a
+   12px chevron's colour change. All three get an inset ring. */
+:root:not([data-bui-off~="chrome"]) [data-panel-new-tab-page] input[role="combobox"]:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+:root:not([data-bui-off~="chrome"]) [data-testid="thread-secondary-panel-top-chrome"] [data-tab-pill] > button:focus-visible {
+  --tw-ring-inset: inset;
+}
+:root:not([data-bui-off~="chrome"]) [data-root-compose-mobile-recents] button[aria-expanded]:focus-visible {
+  border-radius: var(--bui-radius-control);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+/* A focused split-pane title: 4px highlight, the title at the sidebar's 14px. */
+:root:not([data-bui-off~="chrome"]) [data-pane-header-focus-tab] {
+  border-radius: var(--bui-radius-control);
+}
+:root:not([data-bui-off~="chrome"]) [data-pane-header-focus-tab] > .text-sm {
+  font-size: 14px;
+}
+/* The composer's loading placeholder has the ready field's corners, so the
+   empty-thread screen does not change shape when the composer mounts. */
+:root:not([data-bui-off~="prompt"]) [data-composer-placeholder="loading"] {
+  border-radius: var(--bui-radius-window);
+}
+
+/* Menus and context menus (file actions, panel tabs, Theme picker): 4px card
+   corners and 12px items, like the message menu. */
+:root:not([data-bui-off~="chrome"]) [data-radix-popper-content-wrapper] > [role="menu"].rounded-md {
+  border-radius: var(--bui-radius-card);
+}
+:root:not([data-bui-off~="chrome"]) [data-radix-popper-content-wrapper] > [role="menu"].rounded-md :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+  font-size: 12px;
+}
+/* Dialogs, tooltips, and toasts. A rule on [role="tooltip"] alone would hit
+   Radix's hidden description, so the visible tooltip surface is matched. */
+:root:not([data-bui-off~="chrome"]) [role="dialog"].fixed.shadow-sm {
+  border-radius: var(--bui-radius-window);
+}
+:root:not([data-bui-off~="chrome"]) [data-radix-popper-content-wrapper] > .bg-primary.text-primary-foreground:has([role="tooltip"]) {
+  border-radius: var(--bui-radius-chip);
+  font-size: 12px;
+}
+:root:not([data-bui-off~="chrome"]) .bb-app-toast .rounded-md.bg-popover {
+  border-radius: var(--bui-radius-card);
+}
+:root:not([data-bui-off~="chrome"]) .bb-app-toast .text-sm.font-medium {
+  font-size: 12.5px;
+}
+:root:not([data-bui-off~="chrome"]) .bb-app-toast .text-xs {
+  font-size: 12px;
+}
+/* Command palette: rows at 12.5px with 4px selection boxes, details at 11.5px,
+   and shortcut keys in the sans face at 11.5px (the Fonts code size made them
+   as large as the labels and the rows taller). */
+:root:not([data-bui-off~="chrome"]) [data-testid="command-palette"] [data-palette-action-kind] {
+  border-radius: var(--bui-radius-chip);
+}
+:root:not([data-bui-off~="chrome"]) [data-testid="command-palette"] .text-sm {
+  font-size: 12.5px;
+}
+:root:not([data-bui-off~="chrome"]) [data-testid="command-palette"] :is([data-palette-thread-metadata], [data-palette-thread-excerpt]) {
+  font-size: 11.5px;
+}
+:root:not([data-bui-off~="chrome"]) [data-testid="command-palette"] kbd {
+  font-family: var(--font-sans) !important;
+  font-size: 11.5px !important;
+  line-height: 16px !important;
+}
+
+/* Files list (new tab): the trailing age and the hover "open" swap places with
+   different widths, so long names jumped; reserve one width at 11.5px. The
+   Recent count is font-mono beside a sans heading. */
+:root:not([data-bui-off~="chrome"]) [data-panel-new-tab-page] [role="group"] .ml-auto.flex.shrink-0.items-center.justify-end {
+  min-inline-size: 4.5em;
+  font-size: 11.5px;
+}
+:root:not([data-bui-off~="chrome"]) [data-panel-new-tab-page] [role="group"] .font-mono.text-muted-foreground {
+  font-family: var(--font-sans) !important;
+  font-size: 11.5px !important;
+  font-variant-numeric: tabular-nums;
+}
+/* Settings → Updates and Appearance. */
+:root:not([data-bui-off~="chrome"]) [data-updates-domain] [data-provider-row] {
+  font-size: 12.5px;
+}
+:root:not([data-bui-off~="chrome"]) [data-updates-domain] [data-version-metadata],
+:root:not([data-bui-off~="chrome"]) [data-updates-domain] .font-mono.text-2xs {
+  font-size: 11.5px !important;
+}
+:root:not([data-bui-off~="chrome"]) button[aria-label="Theme"] {
+  border-radius: var(--bui-radius-control);
+  font-size: 12px;
+}
+/* Plugins page: filter counts as 4px chips; a plugin's version beside its
+   other details, not at the code size. */
+:root:not([data-bui-off~="chrome"]) [data-category-option-count] {
+  border-radius: var(--bui-radius-chip);
+  font-size: 11.5px;
+}
+:root:not([data-bui-off~="chrome"]) dd.min-w-0.text-xs > span.font-mono {
+  font-size: inherit !important;
 }
 
 /* ── Composer banners (mergedBanners): one card instead of a stack ──────────── */
@@ -1115,11 +1320,12 @@ ul)>li+li:before {
   [data-promptbox-action-row] button:not([data-promptbox-submit-action]):active,
   [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) button:active,
   section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap:not(:disabled):active,
-  [data-timeline-row-list] [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
+  :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
     transform: none;
   }
   [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-  .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before {
+  .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+  div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
     animation: none !important;
   }
   section[data-testid="approval-banner"],
