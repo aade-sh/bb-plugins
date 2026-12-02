@@ -3,10 +3,6 @@
   "schemaVersion": 1,
   "name": "aadesh-plugins",
   "plugins": [
-    { "name": "aadesh-ui", "source": "./plugins/aadesh-ui" },
-    { "name": "agent-board", "source": "./plugins/agent-board" },
-    { "name": "agent-traces", "source": "./plugins/agent-traces" },
-    { "name": "bb-sidebar", "source": "./plugins/bb-sidebar" },
-    { "name": "burn", "source": "./plugins/burn" }
+    { "name": "aadesh-ui", "source": "./plugins/aadesh-ui" }
   ]
 }

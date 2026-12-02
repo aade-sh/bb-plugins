@@ -3,6 +3,10 @@
 > 2026-12-02: beautiful-chat, bbium, flexoki, and fonts were merged into
 > `plugins/aadesh-ui` and removed from `plugins/`. Their sections below audit
 > the code aadesh-ui started from; see `provenance.json` for the commits.
+>
+> Later on 2026-12-02: agent-board, agent-traces, bb-sidebar, and burn were
+> removed from `plugins/` as well. None was installed from this repo (burn runs
+> from its upstream). Their sections below are history.
 
 Audited by an agent, at the request of the repository owner. Scope: every
 non-builtin bb plugin installed on the bb server (machine `yavin`) at audit
