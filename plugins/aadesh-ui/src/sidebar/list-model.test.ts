@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildRows } from "./list-model.ts";
+import { buildRows, groupRows, type ListRow } from "./list-model.ts";
 import { makeThread } from "./test-threads.ts";
 
 const projects = [
@@ -94,3 +94,36 @@ function branch(branchName: string) {
     workspaceDisplayKind: null,
   };
 }
+
+describe("groupRows", () => {
+  const row = (id: string, projectId: string, isPinned = false): ListRow => ({
+    thread: makeThread({ id, projectId, isPinned }),
+    projectName: projectId.toUpperCase(),
+    descendants: [],
+    childMatchesQuery: false,
+  });
+  const shape = (rows: readonly ListRow[]) => groupRows(rows).map((group) => [group.key, group.rows.map((r) => r.thread.id)]);
+
+  it("puts the pinned group first, then one folder per project in order of first appearance", () => {
+    const rows = [row("p1", "b", true), row("a1", "a"), row("b1", "b"), row("a2", "a"), row("c1", "c")];
+    assert.deepEqual(shape(rows), [
+      ["pinned", ["p1"]],
+      ["folder:a", ["a1", "a2"]],
+      ["folder:b", ["b1"]],
+      ["folder:c", ["c1"]],
+    ]);
+  });
+
+  it("leaves out the pinned group when nothing is pinned", () => {
+    assert.deepEqual(shape([row("a1", "a"), row("b1", "b")]), [
+      ["folder:a", ["a1"]],
+      ["folder:b", ["b1"]],
+    ]);
+    assert.deepEqual(groupRows([]), []);
+  });
+
+  it("names each folder after its project", () => {
+    const [folder] = groupRows([row("a1", "a")]);
+    assert.equal(folder.kind === "folder" ? folder.projectName : null, "A");
+  });
+});

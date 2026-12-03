@@ -1,17 +1,28 @@
 import { LUCIDE, type LucideName } from "./lucide-icons.ts";
+import { MACHINE_ICONS, type MachineIconName } from "./machine-icons.ts";
 
-interface LucideIconProps {
-  name: LucideName;
+interface IconProps {
   className?: string;
   strokeWidth?: number;
   "aria-label"?: string;
 }
 
+/** One Lucide icon, from lucide-icons.ts. */
+export function LucideIcon({ name, ...props }: IconProps & { name: LucideName }) {
+  return <StrokeIcon markup={LUCIDE[name]} {...props} />;
+}
+
+/** One machine icon, from machine-icons.ts. */
+export function MachineIcon({ name, ...props }: IconProps & { name: MachineIconName }) {
+  return <StrokeIcon markup={MACHINE_ICONS[name]} {...props} />;
+}
+
 /**
- * One Lucide icon. The markup is a fixed constant from lucide-icons.ts, never
- * user input, so writing it as inner HTML is safe.
+ * A 24x24 stroked icon in Lucide's style. Callers pass fixed constants from
+ * lucide-icons.ts or machine-icons.ts, never user input, so writing the markup
+ * as inner HTML is safe.
  */
-export function LucideIcon({ name, className, strokeWidth = 1.75, "aria-label": label }: LucideIconProps) {
+function StrokeIcon({ markup, className, strokeWidth = 1.75, "aria-label": label }: IconProps & { markup: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -24,7 +35,7 @@ export function LucideIcon({ name, className, strokeWidth = 1.75, "aria-label": 
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      dangerouslySetInnerHTML={{ __html: LUCIDE[name] }}
+      dangerouslySetInnerHTML={{ __html: markup }}
     />
   );
 }

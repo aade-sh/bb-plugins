@@ -1,22 +1,35 @@
-// One thread as a three-line card, after T3 Code's sidebar, with its
-// sub-sessions listed under it while it is open:
-//   [CA] 📌 cardboard                     Working 11m
+// One thread as a card, after T3 Code's sidebar, with its sub-sessions under
+// it as one-line rows while it is open. Three lines under Pinned:
+//   [CA] cardboard                               11m
 //   Product cost visibility
-//   💻 Yavin                     #3983  ⑂ 5 ▴  ✳
-//      │ ✳ P2 ClickHouse on dev                  1d
+//   ▭                                     ⑂ 5 ▴  ✳
+// and two in a project folder, whose heading already names the project:
+//   Product cost visibility                      11m
+//   ▭                                     ⑂ 5 ▴  ✳
+//      │ P2 ClickHouse on dev           ▭  1d  ✳
+// (▭: the machine's icon from the Machine icons setting; others show 💻 Name.)
 // Two text sizes only: the title, and everything else 2px smaller.
 import type { KeyboardEvent, MouseEvent } from "react";
 import {
   ThreadTitle,
-  experimental_ProviderIcon as ProviderIcon,
   experimental_ThreadActionsContextMenu as ThreadActionsContextMenu,
   type PluginThreadStatus,
 } from "@get-bb/plugin-sdk/app";
 import type { ListRow } from "./list-model.ts";
-import { monogram } from "./monogram.ts";
 import { ChildRows } from "./ChildRows.tsx";
 import { LucideIcon } from "./LucideIcon.tsx";
-import { AgentMark, RowTime, titleTone, useListContext, useOpenThread, useResolvedStatus, type Provider } from "./row-parts.tsx";
+import {
+  AgentIcon,
+  META_LINE,
+  MachineMark,
+  ProjectMark,
+  RowTime,
+  titleTone,
+  useListContext,
+  useOpenThread,
+  useResolvedStatus,
+  type Provider,
+} from "./row-parts.tsx";
 import { cx } from "./hooks.ts";
 
 export interface ThreadRowProps {
@@ -24,12 +37,12 @@ export interface ThreadRowProps {
   expanded: boolean;
   /** A hairline above this thread, inset to the text (see dividersAbove). */
   showDivider: boolean;
+  /** The project line on top; off in a project folder, whose heading names it. */
+  showProject: boolean;
   onToggleChildren: () => void;
 }
 
-const LINE = "flex min-w-0 items-center gap-1.5 text-[length:var(--aade-meta)] leading-4 text-muted-foreground";
-
-export function ThreadRow({ row, expanded, showDivider, onToggleChildren }: ThreadRowProps) {
+export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChildren }: ThreadRowProps) {
   const { thread } = row;
   const { activeThreadId, providerById } = useListContext();
   // While the sub-sessions are hidden, their work and attention count toward this card.
@@ -45,7 +58,10 @@ export function ThreadRow({ row, expanded, showDivider, onToggleChildren }: Thre
           "before:pointer-events-none before:absolute before:inset-x-2.5 before:top-0 before:h-px before:bg-foreground/[0.09] has-[[data-aade-card]:hover]:before:opacity-0",
       )}
     >
-      <ThreadActionsContextMenu thread={{ id: thread.id }}>
+      {/* The whole thread, not { id }: bb hands this object to its actions as is,
+          and Pin and Archive read pinnedAt and archivedAt from it (a missing
+          field reads as pinned and archived). */}
+      <ThreadActionsContextMenu thread={thread}>
         <a
           href={thread.href}
           onClick={open}
@@ -60,9 +76,17 @@ export function ThreadRow({ row, expanded, showDivider, onToggleChildren }: Thre
             isActive ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/50",
           )}
         >
-          <TopLine row={row} status={status} />
-          <div className={cx("min-w-0 truncate text-[length:var(--aade-title)] leading-5", titleTone(thread, status, isActive))}>
-            <ThreadTitle threadId={thread.id} />
+          {showProject ? <TopLine row={row} status={status} /> : null}
+          <div className="flex min-w-0 items-baseline gap-1.5">
+            <span className={cx("min-w-0 flex-1 truncate text-[length:var(--aade-title)] leading-5", titleTone(thread, status, isActive))}>
+              <ThreadTitle threadId={thread.id} />
+            </span>
+            {/* Without the project line, the time moves up beside the title. */}
+            {showProject ? null : (
+              <span className="shrink-0 text-[length:var(--aade-meta)] leading-4 text-muted-foreground">
+                <RowTime thread={thread} status={status} />
+              </span>
+            )}
           </div>
           <BottomLine
             row={row}
@@ -80,14 +104,8 @@ export function ThreadRow({ row, expanded, showDivider, onToggleChildren }: Thre
 
 function TopLine({ row, status }: { row: ListRow; status: PluginThreadStatus }) {
   return (
-    <div className={LINE}>
-      <span
-        aria-hidden
-        className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-[4px] bg-muted px-[3px] text-[length:calc(var(--aade-meta)*0.75)] font-semibold tracking-wide text-foreground/75"
-      >
-        {monogram(row.projectName)}
-      </span>
-      {row.thread.isPinned ? <LucideIcon name="pin" aria-label="Pinned" className="size-3 shrink-0 opacity-70" /> : null}
+    <div className={META_LINE}>
+      <ProjectMark name={row.projectName} />
       <span className="min-w-0 truncate">{row.projectName ?? "No project"}</span>
       <span className="flex-1" />
       <RowTime thread={row.thread} status={status} />
@@ -108,23 +126,16 @@ function BottomLine({
   expanded: boolean;
   onToggleChildren: () => void;
 }) {
-  const place = row.thread.host?.name ?? row.thread.environment?.name ?? null;
   return (
-    <div className={LINE}>
-      {place ? <LucideIcon name="laptop" className="size-3.5 shrink-0 opacity-70" /> : null}
+    <div className={META_LINE}>
       {/* No row metadata (bb's slot, today only the pull request number): the PR
           stays in the thread's Info panel, and the card stays calm. */}
-      <span className="min-w-0 flex-1 truncate">{place}</span>
+      <MachineMark thread={row.thread} />
+      <span className="flex-1" />
       {row.descendants.length > 0 ? (
         <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} />
       ) : null}
-      <AgentMark thread={row.thread} status={status} agentName={provider?.displayName ?? null}>
-        {provider ? (
-          <ProviderIcon providerKind="agent" provider={provider} aria-hidden className="size-3.5 shrink-0" />
-        ) : (
-          <span aria-hidden className="m-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
-        )}
-      </AgentMark>
+      <AgentIcon thread={row.thread} status={status} provider={provider} />
     </div>
   );
 }

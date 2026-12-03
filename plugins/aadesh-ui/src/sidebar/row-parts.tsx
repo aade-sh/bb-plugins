@@ -1,6 +1,7 @@
-// Pieces shared by thread cards and sub-session rows.
+// Pieces shared by thread cards and sub-session cards.
 import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import {
+  experimental_ProviderIcon as ProviderIcon,
   experimental_resolveThreadStatus as resolveThreadStatus,
   useBbNavigate,
   useSidebarThreadDraft,
@@ -9,6 +10,9 @@ import {
   type PluginSidebarThread,
   type PluginThreadStatus,
 } from "@get-bb/plugin-sdk/app";
+import { LucideIcon, MachineIcon } from "./LucideIcon.tsx";
+import { monogram } from "./monogram.ts";
+import type { MachineIconName } from "./machine-icons.ts";
 import { rowStatusTitle, rowStatusView, rowTime } from "./status-model.ts";
 import { workingStart, type WorkingSince } from "./working-since.ts";
 
@@ -20,6 +24,8 @@ export interface ListContextValue {
   now: number;
   workingSince: WorkingSince;
   providerById: ReadonlyMap<string, Provider>;
+  /** The "Machine icons" setting: lower-case machine name to its icon. */
+  machineIcons: ReadonlyMap<string, MachineIconName>;
   onNavigate: () => void;
 }
 
@@ -28,6 +34,7 @@ export const ListContext = createContext<ListContextValue>({
   now: 0,
   workingSince: new Map(),
   providerById: new Map(),
+  machineIcons: new Map(),
   onNavigate: () => {},
 });
 
@@ -91,7 +98,8 @@ export function RowTime({ thread, status }: { thread: PluginSidebarThread; statu
 }
 
 /**
- * The agent icon wears the thread's state: a spinning ring while it works, a
+ * The agent icon wears the thread's state: a glowing arc that turns while it
+ * works (its own child, so the glow can sit outside the arc's mask), a
  * dashed ring while queued, a corner badge when it needs you (amber), failed
  * (red), finished unread (green), or holds a draft. The word is in the tooltip
  * and the accessible name. sidebar.css draws the marks.
@@ -110,8 +118,71 @@ export function AgentMark({
   const { view, title } = useRowTime(thread, status);
   const label = agentName ? `${agentName} · ${title}` : title;
   return (
-    <span data-aade-mark={view?.mark ?? undefined} title={label} aria-label={label} role="img" className="relative inline-flex shrink-0">
+    <span data-aade-agent="" data-aade-mark={view?.mark ?? undefined} title={label} aria-label={label} role="img" className="relative inline-flex shrink-0">
       {children}
+      {view?.mark === "working" ? <span data-aade-mark-ring aria-hidden="true" /> : null}
+    </span>
+  );
+}
+
+/** A card's small grey line: machine, sub-session count, agent. */
+export const META_LINE = "flex min-w-0 items-center gap-1.5 text-[length:var(--aade-meta)] leading-4 text-muted-foreground";
+
+/**
+ * The machine the thread runs on (else its environment). A machine the
+ * "Machine icons" setting names shows as its icon alone, with the name in the
+ * tooltip; any other place keeps a laptop and its name.
+ */
+export function MachineMark({ thread }: { thread: PluginSidebarThread }) {
+  const { machineIcons } = useListContext();
+  const place = thread.host?.name ?? thread.environment?.name ?? null;
+  if (!place) return null;
+  const icon = machineIcons.get(place.toLowerCase());
+  if (icon) {
+    return (
+      <span title={place} className="inline-flex shrink-0">
+        <MachineIcon name={icon} aria-label={place} className="size-3.5 opacity-70" />
+      </span>
+    );
+  }
+  return (
+    <>
+      <LucideIcon name="laptop" className="size-3.5 shrink-0 opacity-70" />
+      <span className="min-w-0 max-w-28 truncate">{place}</span>
+    </>
+  );
+}
+
+/** The agent's icon wearing the thread's state; a grey dot when the agent is unknown. */
+export function AgentIcon({
+  thread,
+  status,
+  provider,
+}: {
+  thread: PluginSidebarThread;
+  status: PluginThreadStatus;
+  provider: Provider | null;
+}) {
+  return (
+    <AgentMark thread={thread} status={status} agentName={provider?.displayName ?? null}>
+      {provider ? (
+        <ProviderIcon providerKind="agent" provider={provider} aria-hidden className="size-3.5 shrink-0" />
+      ) : (
+        // m-1: the 6px dot takes the provider icon's 14px.
+        <span aria-hidden className="m-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
+      )}
+    </AgentMark>
+  );
+}
+
+/** The project's two-letter mark, as on a card's top line and a folder's heading. */
+export function ProjectMark({ name }: { name: string | null }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-[4px] bg-muted px-[3px] text-[length:calc(var(--aade-meta)*0.75)] font-semibold leading-4 tracking-wide text-foreground/75"
+    >
+      {monogram(name)}
     </span>
   );
 }

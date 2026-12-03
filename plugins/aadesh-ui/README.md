@@ -31,7 +31,7 @@ Labels start with their part:
 
 - **Chat ·** the Beautiful Chat switches (`loader`, `toolChips`, `corners`,
   `workRows`, `promptBar`, …). See `skills/beautiful-chat/SKILL.md`.
-- **Sidebar ·** `titleSize` (`13`–`16`, default `14`).
+- **Sidebar ·** `titleSize` (`13`–`16`, default `14`), `machineIcons` (`name=icon` pairs, e.g. `yavin=mac-mini`; icons `laptop`, `mac-mini`, `raspberry-pi`).
 - **Keys ·** `vimKeys`, `disabledKeys`, `hintCharacters`, `scrollStep`,
   `theme`, `customCss`. See `skills/bbium/SKILL.md`.
 - **Preview ·** `previewWidth` (20–200 characters, default 80),

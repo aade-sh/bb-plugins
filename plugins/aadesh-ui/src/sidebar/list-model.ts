@@ -102,6 +102,39 @@ function compareText(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
+/** A run of the list under one heading: the pinned threads, or one project folder's. */
+export type ListGroup =
+  | { kind: "pinned"; key: string; rows: ListRow[] }
+  | { kind: "folder"; key: string; projectName: string | null; rows: ListRow[] };
+
+type FolderGroup = Extract<ListGroup, { kind: "folder" }>;
+
+/**
+ * Splits rows (in compareRows order) into the pinned group, when any thread is
+ * pinned, then one group per project folder. Unpinned rows arrive newest
+ * first, so folders come in the order of their most recently updated thread;
+ * rows keep their order inside each group.
+ */
+export function groupRows(rows: readonly ListRow[]): ListGroup[] {
+  const pinned: ListRow[] = [];
+  const folders = new Map<string, FolderGroup>();
+  for (const row of rows) {
+    if (row.thread.isPinned) pinned.push(row);
+    else folderOf(folders, row).rows.push(row);
+  }
+  const head: ListGroup[] = pinned.length > 0 ? [{ kind: "pinned", key: "pinned", rows: pinned }] : [];
+  return [...head, ...folders.values()];
+}
+
+function folderOf(folders: Map<string, FolderGroup>, row: ListRow): FolderGroup {
+  const key = `folder:${row.thread.projectId}`;
+  const known = folders.get(key);
+  if (known) return known;
+  const folder: FolderGroup = { kind: "folder", key, projectName: row.projectName, rows: [] };
+  folders.set(key, folder);
+  return folder;
+}
+
 /** What the divider rule needs to know about each row, in list order. */
 export interface RowLayout {
   threadId: string;
