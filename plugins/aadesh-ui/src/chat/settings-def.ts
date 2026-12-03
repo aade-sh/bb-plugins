@@ -101,7 +101,7 @@ export const chatSettings = {
   unreadMarker: {
     type: "boolean",
     label: "Chat · Unread marker",
-    description: "Put NEW on the same line as the first unread row, in the success colour, without the rule line.",
+    description: "Mark the first unread row with a quiet \"New\" after its label and a small green dot, without the rule line.",
     default: true,
   },
   appChrome: {

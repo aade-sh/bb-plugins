@@ -1271,43 +1271,34 @@ ul)>li+li:before {
   border-left: 0;
 }
 
-/* ── Unread marker (unreadMarker): NEW trails the first unread row's label ───── */
+/* ── Unread marker (unreadMarker): a quiet "New" on the first unread row ────── */
 /* BB stacks a separator above the row: a 10px wide-tracked accent label and a rule
    across the width. Where the row below has a label of its own, the separator is
-   clipped away (it stays in the a11y tree as role="separator") and the row prints
-   NEW after its label, at the label's own size. Message rows keep BB's separator.
-   NEW sits outside the row's button so a long, truncating label can't clip it; the
-   button's own trailing chevron supplies the gap. */
+   clipped away (it stays in the a11y tree as role="separator") and the row's head
+   shows "New" after its label as a quiet note: 11.5px, muted, after the sidebar's
+   green unread dot. It sits inside the head, before the chevron that shows on
+   hover, and does not shrink, so a truncating label can't clip it. Only the row's
+   own head: rows inside an open group stay plain. Message rows keep BB's separator. */
 :root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) {
   height: 0;
   margin-bottom: -8px;
   overflow: hidden;
 }
-:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row > button {
-  order: 0;
-}
-:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row::after {
+:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"] + [data-timeline-row-id] .group\/timeline-row:not([data-timeline-row-list="bundle"] *) > :is(button, div.inline-flex)::after {
   order: 1;
-  content: "NEW";
-  color: var(--success);
-  font-size: 12.5px;
-  font-weight: 500;
+  flex-shrink: 0;
+  margin-inline-start: 2px;
+  padding-inline-start: 9px;
+  background: radial-gradient(circle at 2.5px 50%, var(--success) 2.5px, transparent 3px) no-repeat;
+  content: "New";
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 400;
   letter-spacing: normal;
   line-height: 20px;
 }
-/* Compact work rows off: BB's own 14px label size. */
-:root[data-bui-off~="rows"]:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row::after {
-  font-size: 14px;
-}
-/* Expanded details keep their own line under the label. */
-:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) + [data-timeline-row-id] .group\/timeline-row + .grid {
+:root:not([data-bui-off~="unread"]) [data-timeline-window-key^="divider:"] + [data-timeline-row-id] .group\/timeline-row:not([data-timeline-row-list="bundle"] *) > button > svg:last-child {
   order: 2;
-  flex-basis: 100%;
 }
 
 /* Spatial tooltips (spatial-tooltip.ts, mounted only while messageActions is on):
