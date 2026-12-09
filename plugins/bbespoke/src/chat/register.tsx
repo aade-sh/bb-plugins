@@ -19,15 +19,11 @@ import { mountWhenMotionAllowed } from "./motion.ts";
 import { mountComposerMotion } from "./composer-motion.ts";
 import { mountSendMotion } from "./send-motion.ts";
 import { mountThreadGlide } from "./thread-glide.ts";
-import { useMotionOn } from "./motion-flags.ts";
 
 function ChatStyles() {
   const { values, isLoading } = useSettings();
   const { loader, chips, corners, off } = rootAttributes(values);
-  // TEMPORARY: the rail test switches for the CSS-only parts add their off tokens.
-  const switches = { anchor: useMotionOn("anchor"), flow: useMotionOn("flow"), gaps: useMotionOn("gaps") };
-  const allOff = [...off, ...Object.entries(switches).flatMap(([id, on]) => (on ? [] : [id]))];
-  const offList = allOff.join(" ");
+  const offList = off.join(" ");
 
   useEffect(() => {
     // Until settings arrive the CSS defaults apply, which match the setting defaults.
@@ -45,15 +41,13 @@ function ChatStyles() {
   const tooltips = !off.includes("actions");
   useEffect(() => (tooltips ? mountSpatialTooltips() : undefined), [tooltips]);
 
-  const glideSwitch = useMotionOn("glide");
-  const glide = !off.includes("prompt") && glideSwitch;
+  const glide = !off.includes("prompt");
   useEffect(() => (glide ? mountWhenMotionAllowed(mountComposerMotion) : undefined), [glide]);
 
-  const bubbleSwitch = useMotionOn("bubble");
-  const bubbles = !off.includes("bubbles") && bubbleSwitch;
+  const bubbles = !off.includes("bubbles");
   useEffect(() => (bubbles ? mountWhenMotionAllowed(mountSendMotion) : undefined), [bubbles]);
 
-  const flow = !allOff.includes("flow");
+  const flow = !off.includes("flow");
   useEffect(() => (flow ? mountWhenMotionAllowed(mountThreadGlide) : undefined), [flow]);
 
   // The coins loader paints through a CSS Paint Worklet; until it is registered (or if

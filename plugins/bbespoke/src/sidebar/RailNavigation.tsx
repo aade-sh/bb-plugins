@@ -16,7 +16,6 @@ import { badgeCountText, railIcon } from "./rail-icons.ts";
 import { targetOf, withShortcut, type NavTarget } from "./nav-model.ts";
 import { portalScopeProps } from "./portal-scope.ts";
 import { cx } from "./hooks.ts";
-import { MOTION_FLAGS, toggleMotion, useMotionOn } from "../chat/motion-flags.ts";
 
 type Item = ExperimentalSidebarNavigationItem;
 type Activate = (item: Item, target: NavTarget) => void;
@@ -57,7 +56,6 @@ export function RailNavigation(_props: ExperimentalSidebarNavigationProps) {
       <MoreMenu hidden={railItems.filter((item) => !item.isVisible)} onActivate={activate} onCustomize={actions.openCustomize} />
       {/* Pushes the plugin's settings button to the bottom, above bb's Settings. */}
       <span aria-hidden className="flex-1" />
-      <MotionSwitches />
       <PluginSettingsButton />
     </nav>
   );
@@ -182,35 +180,6 @@ function MoreMenu({ hidden, onActivate, onCustomize }: { hidden: Item[]; onActiv
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
-  );
-}
-
-// TEMPORARY: one switch per chat motion, for side-by-side testing (motion-flags.ts).
-function MotionSwitches() {
-  return (
-    <>
-      <span aria-hidden className="my-1 h-px w-4 bg-border" />
-      {MOTION_FLAGS.map((flag) => (
-        <MotionSwitch key={flag.id} flag={flag} />
-      ))}
-    </>
-  );
-}
-
-function MotionSwitch({ flag }: { flag: (typeof MOTION_FLAGS)[number] }) {
-  const on = useMotionOn(flag.id);
-  const label = `Test: ${flag.label} ${on ? "on" : "off"}`;
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={on}
-      title={label}
-      onClick={() => toggleMotion(flag.id)}
-      className={cx(BUTTON, on && ACTIVE)}
-    >
-      <LucideIcon name={flag.icon} className={RAIL_ICON} strokeWidth={RAIL_STROKE} />
-    </button>
   );
 }
 
