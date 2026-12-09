@@ -57,8 +57,8 @@
    scale: 11.5px notes, 12px controls, 12.5px rows. Message prose is outside
    every zone and keeps the interface size. The per-element rules further down
    stay as the second line; the zones close the gaps between them. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex),
-:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex),
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex),
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex),
 :root:not([data-bbespoke-chat-off~="panel"]) section[data-info-section],
 :root:not([data-bbespoke-chat-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5,
 :root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card] {
@@ -609,21 +609,24 @@
     background-color 150ms ease,
     color 150ms ease;
 }
-/* Centre the icon and title. BB draws a row head as an inline box in a line
+/* A row head is a button when the row opens, and a div when it cannot open
+   (yet), such as "Thinking…" before its text comes. bb merges its head classes,
+   so that div is .flex, not .inline-flex; every head rule names all three.
+   Centre the icon and title. BB draws a row head as an inline box in a line
    sized by the larger interface text, and lines up the icon and title on the
    icon's bottom edge: the text sat about 2px above the middle of its chip, with
    extra space under it. As flex boxes, both sit in the exact middle. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) {
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) {
   display: flex;
   width: fit-content;
 }
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span:first-child {
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child {
   display: flex;
   align-items: center;
 }
 /* Inside an open group, every row gets a chip's box: the same inner space, so
    all icons line up, and the same outer space, so rows keep one rhythm. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="bundle"] .group\/timeline-row > :is(button, div.inline-flex) {
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="bundle"] .group\/timeline-row > :is(button, div.flex, div.inline-flex) {
   margin-block: 2px;
   padding-inline: 8px;
 }
@@ -635,7 +638,7 @@
   margin-inline-start: -8px;
   padding-inline: 8px;
 }
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) .text-sm,
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) .text-sm,
 :root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm,
 :root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm .text-sm {
   font-size: 12.5px;
@@ -690,7 +693,7 @@
   line-height: 22px;
   opacity: 1;
 }
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) .tabular-nums {
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) .tabular-nums {
   /* The row's own font with even-width digits: no monospace inside a sans row. */
   font-family: inherit;
   font-size: 11.5px;
@@ -699,7 +702,7 @@
 /* Thread and file mention pills inside a row head ("Sent to [P2 Cost row
    writers]") are text-xs with their own padding: 13.7px text in a 22px pill
    beside the row's 12.5px. In a row they take the row's size and height. */
-:root:not([data-bbespoke-chat-off~="rows"]) .group\/timeline-row > :is(button, div.inline-flex) .prompt-mention-pill {
+:root:not([data-bbespoke-chat-off~="rows"]) .group\/timeline-row > :is(button, div.flex, div.inline-flex) .prompt-mention-pill {
   padding-block: 0;
   font-size: inherit;
   line-height: 18px;
@@ -735,19 +738,19 @@
    full row head there, but after the row list, so the rules above, which start
    at [data-timeline-row-list], miss it. It gets the same head: 12.5px, centred,
    and the pixel loader (rules below) in place of bb's icon. */
-:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) {
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) {
   display: flex;
   width: fit-content;
   max-width: 100%;
   padding-block: 2px;
   border-radius: var(--bbespoke-chat-radius-control);
 }
-:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child {
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) :is(.text-sm, .text-xs) {
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) :is(.text-sm, .text-xs) {
   font-size: 12.5px;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -756,7 +759,7 @@
   }
 }
 
-:root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine) svg[data-icon-root] {
+:root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine) svg[data-icon-root] {
   display: none;
 }
 
@@ -795,12 +798,12 @@
 /* A live row head is a button once the row has something to open, and a plain
    div before that, as with a "Thinking…" row whose text has not come yet. Both
    get the loader. */
-:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child) > svg {
+:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child) > svg {
   display: none;
 }
-:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root:not([data-bbespoke-chat-loader="bb"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-:root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample]::before {
   --bbespoke-chat-px-on: var(--bbespoke-chat-ink);
   content: "";
@@ -809,15 +812,15 @@
   height: 14px;
 }
 /* Drive (default): square pixels sweep diagonally. */
-:root:not([data-bbespoke-chat-loader]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bbespoke-chat-loader="drive"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bbespoke-chat-loader]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="drive"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root:not([data-bbespoke-chat-loader]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="drive"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-:root:not([data-bbespoke-chat-loader]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
-:root[data-bbespoke-chat-loader="drive"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
-:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root:not([data-bbespoke-chat-loader]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="drive"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="drive"]::before,
 [data-bbespoke-loader-sample="coins"]:not([data-ready])::before {
   background:
@@ -837,9 +840,9 @@
     bbespoke-chat-px-d 650ms ease-in-out 270ms infinite;
 }
 /* Dots: the same sweep with round pixels. */
-:root[data-bbespoke-chat-loader="dots"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="dots"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bbespoke-chat-loader="dots"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-:root[data-bbespoke-chat-loader="dots"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="dots"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="dots"]::before {
   background:
     radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 90%, transparent) 0px 0px / 4px 4px no-repeat,
@@ -858,9 +861,9 @@
     bbespoke-chat-px-d 650ms ease-in-out 270ms infinite;
 }
 /* Orbit: one lit pixel walks the edge; the centre stays dim. */
-:root[data-bbespoke-chat-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bbespoke-chat-loader="orbit"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-:root[data-bbespoke-chat-loader="orbit"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="orbit"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="orbit"]::before {
   background:
     linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-0) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
@@ -888,9 +891,9 @@
 @property --bbespoke-chat-coin-t { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --bbespoke-chat-coin-color { syntax: "<color>"; inherits: false; initial-value: #fff; }
 @keyframes bbespoke-chat-coin-t { to { --bbespoke-chat-coin-t: 1; } }
-:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="coins"][data-ready]::before {
   --bbespoke-chat-coin-color: var(--bbespoke-chat-ink);
   background: paint(bbespoke-chat-coins);
@@ -1381,9 +1384,9 @@
   :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
     transform: none;
   }
-  [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+  [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
   .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
-  div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
+  div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.flex, div.inline-flex) > span:first-child:has(.animate-shine)::before {
     animation: none !important;
   }
   section[data-testid="approval-banner"],
