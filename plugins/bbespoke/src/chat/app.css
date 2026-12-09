@@ -1305,8 +1305,11 @@
 :root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine):not(:last-child)::after {
   background: linear-gradient(var(--bbespoke-chat-tree-lit) 0 14px, var(--bbespoke-chat-tree-dim) 14px);
 }
-/* Compact work rows' straight guide line would double up with the tree. */
-:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div:has(> [data-timeline-row-list="bundle"]) {
+/* Compact work rows' straight guide line would double up with the tree. A group
+   of explored files and lists puts its rows in a scroll area first; it gets the
+   same place, so its tree, and a Thinking row under it, line up with the header. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div:has(> [data-timeline-row-list="bundle"]),
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div:has(> [data-detail-scroll] > [data-detail-scroll-area] > div > [data-timeline-row-list="bundle"]) {
   margin-left: 0;
   padding-left: 8px;
   border-left: 0;
