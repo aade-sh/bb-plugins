@@ -628,8 +628,10 @@
   padding-inline: 8px;
 }
 /* At the top level, a Thought row keeps its icon on the text column; its inner
-   space goes outward, so the hover box is even on both sides, like a chip's. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*="reasoning"] .group\/timeline-row > button {
+   space goes outward, so the hover box is even on both sides, like a chip's. bb
+   names a step summary after the step's first row, so a summary of a step that
+   starts with a thought has "reasoning" in its name too; it is not a Thought row. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*="reasoning"]:not([data-timeline-row-id*=":work-summary:"]) .group\/timeline-row > button {
   margin-inline-start: -8px;
   padding-inline: 8px;
 }
@@ -715,16 +717,16 @@
       outline = hairline, surface = fill + hairline ───────────────────────────── */
 /* The box geometry is the same in every style, so "plain" only takes away the
    fill and hairline: icons stay on the same line and rows keep their rhythm. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]:not([data-timeline-row-id*=":work-summary:"])):not([data-timeline-row-id*=":error:"])
   > .rounded-md > .group\/timeline-row > button {
   margin-block: 2px;
   padding-inline: 8px;
 }
-:root:is([data-bbespoke-chat-chips="outline"], [data-bbespoke-chat-chips="surface"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+:root:is([data-bbespoke-chat-chips="outline"], [data-bbespoke-chat-chips="surface"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]:not([data-timeline-row-id*=":work-summary:"])):not([data-timeline-row-id*=":error:"])
   > .rounded-md > .group\/timeline-row > button {
   box-shadow: 0 0 0 1px var(--bbespoke-chat-line);
 }
-:root[data-bbespoke-chat-chips="surface"] [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+:root[data-bbespoke-chat-chips="surface"] [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]:not([data-timeline-row-id*=":work-summary:"])):not([data-timeline-row-id*=":error:"])
   > .rounded-md > .group\/timeline-row > button {
   background-color: var(--bbespoke-chat-surface);
 }
