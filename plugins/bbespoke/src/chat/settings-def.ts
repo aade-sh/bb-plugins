@@ -42,6 +42,24 @@ export const chatSettings = {
     description: "A caret at the end of the reply while a run is live.",
     default: true,
   },
+  bottomAnchor: {
+    type: "boolean",
+    label: "Chat · Start at the bottom",
+    description: "A new thread starts with the message box at the bottom, and a short thread sits just above it: older messages move up as new ones arrive, as in a long thread.",
+    default: true,
+  },
+  noJumps: {
+    type: "boolean",
+    label: "Chat · No jumps",
+    description: "While you are at the end of a thread, it glides to its new place when messages, tool results or replies arrive, instead of jumping. Working and Thinking are rows of the list (Thinking under an open group sits in the group's tree), and the next row or the reply takes their place.",
+    default: true,
+  },
+  workingInGaps: {
+    type: "boolean",
+    label: "Chat · Working… only between steps",
+    description: "bb's Working line shows only when nothing else shows progress: just after you send, and between steps. While a row is live (Running…, Compacting…) or a reply comes in, it goes away, so the next row or the reply takes its place. Thinking… always stays.",
+    default: true,
+  },
   approvalCard: {
     type: "boolean",
     label: "Chat · Approval cards",
@@ -84,12 +102,6 @@ export const chatSettings = {
     description: "Indent the rows of an expanded work group under its header and connect them with tree lines.",
     default: true,
   },
-  minimizeWhileRunning: {
-    type: "boolean",
-    label: "Chat · Minimize prompt while generating",
-    description: "Shrink the prompt box to one line while a response is generating; click into it to expand for a follow-up.",
-    default: true,
-  },
   mergedBanners: {
     type: "boolean",
     label: "Chat · Merged banner stack",
@@ -98,8 +110,8 @@ export const chatSettings = {
   },
   unreadMarker: {
     type: "boolean",
-    label: "Chat · Unread marker",
-    description: "Mark the first unread row with a quiet \"New\" after its label and a small green dot, without the rule line.",
+    label: "Chat · No unread divider",
+    description: "Leave out bb's \"New\" divider above the first unread row, so the thread does not move when it appears or goes away. The sidebar still shows unread threads.",
     default: true,
   },
   appChrome: {

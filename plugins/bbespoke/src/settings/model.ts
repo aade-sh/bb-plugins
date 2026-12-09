@@ -19,9 +19,9 @@ export function choiceLabel(value: string): string {
 
 /** The chat restyle's on/off parts on the Chat tab, grouped by where they show. */
 export const CHAT_PARTS: readonly (readonly [string, readonly (readonly [SettingKey, string])[]])[] = [
-  ["Messages", [["userBubbles", "Message bubbles"], ["codeChips", "Code chips"], ["streamingCaret", "Streaming caret"], ["messageActions", "Action tooltips"], ["selectionPill", "Selection pill"], ["unreadMarker", "Quiet “New” marker"]]],
+  ["Messages", [["userBubbles", "Message bubbles"], ["bottomAnchor", "Start at the bottom"], ["noJumps", "No jumps"], ["workingInGaps", "Working… between steps"], ["codeChips", "Code chips"], ["streamingCaret", "Streaming caret"], ["messageActions", "Action tooltips"], ["selectionPill", "Selection pill"], ["unreadMarker", "No “New” divider"]]],
   ["Work rows", [["workRows", "Compact rows"], ["treeLines", "Tree lines"], ["shimmer", "Label shimmer"]]],
-  ["Message box", [["promptBar", "Raised box"], ["minimizeWhileRunning", "Shrink while working"], ["mergedBanners", "One card for banners"], ["sideChatWidth", "Side chat width"]]],
+  ["Message box", [["promptBar", "Raised box"], ["mergedBanners", "One card for banners"], ["sideChatWidth", "Side chat width"]]],
   ["Rest of bb", [["appChrome", "Menus and dialogs"], ["threadPanel", "Info panel"], ["lucideIcons", "Lucide icons"], ["approvalCard", "Approval cards"]]],
 ];
 
