@@ -33,6 +33,8 @@
   --bbespoke-chat-radius-pill: 4px;
   --bbespoke-chat-shadow-soft: 0 1px 2px color-mix(in oklch, black 18%, transparent), 0 2px 6px color-mix(in oklch, black 10%, transparent);
   --bbespoke-chat-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --bbespoke-chat-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --bbespoke-chat-ease-settle: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 /* Corners (corners): "square" (the default above) draws every corner this
@@ -343,6 +345,112 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* ── Start at the bottom (bottomAnchor) ─────────────────────────────────────── */
+/* bb lists a thread from the top, so in a short thread a new message lands far
+   above the message box. The thread body is a column that fills the space above
+   the box; an automatic top margin on the list's wrapper moves a short thread down
+   to sit on the box, as a long thread does. A long thread fills the column, the
+   margin is then 0 and nothing changes. */
+:root:not([data-bbespoke-chat-off~="anchor"]) [data-page-scroll-viewport] :has(> [data-timeline-row-list="top-level"]) {
+  margin-top: auto;
+}
+/* The new-thread page starts with its message box at the bottom too, on the same
+   line as in a thread, so the box stays in place when the first message opens the
+   thread. The page column fills the pane and the box's wrapper takes the free space
+   above it. */
+:root:not([data-bbespoke-chat-off~="anchor"]) :has(> [data-testid="root-compose-compact-home"]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+:root:not([data-bbespoke-chat-off~="anchor"]) [data-testid="root-compose-compact-home"] {
+  margin-top: auto;
+}
+
+/* ── No jumps (noJumps) ─────────────────────────────────────────────────────── */
+/* thread-glide.ts moves the thread's rows, and the Working and Thinking lines under
+   them, while the thread glides to a new place. While it glides, the thread cuts off
+   what moves past its edges, so the glide never adds scroll room; the cut sits 24px
+   further out, in the free space above the message box, where bb already fades the
+   thread out. */
+:root:not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] [data-bbespoke-chat-gliding] {
+  overflow: clip;
+  overflow-clip-margin: 24px;
+}
+/* bb opens and closes the space of its status lines (Working, Thinking) in 180ms of
+   its own. That space changes at once here, and the glide moves the thread. */
+:root:not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"]) > div[style*="opacity"] {
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+/* Working and Thinking are rows of the list: 8px under the last row (the list's own
+   gap) and 24px high, as a row is. */
+:root:not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"]) > div[style*="opacity"]:last-child > div > .mt-4 {
+  margin-top: 0;
+}
+:root:not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"]) > div[style*="opacity"]:last-child .min-h-7 {
+  min-height: 24px;
+}
+/* Thinking under an open group is the group's next row: in the place, the indent
+   and the tree line of its rows, where its "Thought" row then comes. The rows above
+   get the trunk down to it, lit as the path to the current row. */
+:root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"]) > div[style*="opacity"]:last-child:has(> div > .mt-4 > div > .group\/timeline-row) {
+  overflow: visible !important;
+}
+:root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"]) > div[style*="opacity"]:last-child > div > .mt-4:has(> div > .group\/timeline-row) {
+  position: relative;
+  margin-top: -12px;
+  padding-block: 2px;
+  padding-left: 31px;
+}
+:root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"]) > div[style*="opacity"]:last-child > div > .mt-4:has(> div > .group\/timeline-row)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15px;
+  width: 10px;
+  height: 14px;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 72%, var(--background));
+  border-left: 1px solid color-mix(in oklab, var(--ink) 72%, var(--background));
+  border-bottom-left-radius: 6px;
+  pointer-events: none;
+}
+:root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div[style*="opacity: 1"]:last-child > div > .mt-4 > div > .group\/timeline-row) > div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -16px;
+  width: 1px;
+  background: var(--bbespoke-chat-tree-lit);
+  pointer-events: none;
+}
+:root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div[style*="opacity: 1"]:last-child > div > .mt-4 > div > .group\/timeline-row) > div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child::after {
+  top: -4px;
+}
+:root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div[style*="opacity: 1"]:last-child > div > .mt-4 > div > .group\/timeline-row) > div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:last-child::before {
+  top: 8px;
+  height: 6px;
+}
+
+/* Working only between steps: bb keeps its Working label on for the whole run,
+   also while a row above it already shows live progress (a command or a context
+   compaction), and while the reply comes in under the streaming caret. Then the
+   label goes away, and with No jumps its row too, so the next row or the reply
+   takes its place. The label fades back in 500ms after that, so quick steps do not
+   make it blink. Thinking is another label and always stays. */
+:root:not([data-bbespoke-chat-off~="gaps"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"]) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
+  transition: opacity 180ms var(--bbespoke-chat-ease-out) 500ms;
+}
+:root:not([data-bbespoke-chat-off~="gaps"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] .animate-shine) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child),
+:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] .animate-shine) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child),
+:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child) {
+  height: 0 !important;
 }
 
 /* ── User messages (userBubbles): soft filled bubbles, no border ─────────────── */
@@ -682,10 +790,13 @@
 @keyframes bbespoke-chat-orb-6 { 0%, 62%, 100% { --bbespoke-chat-orb-6: 0.15; } 18%, 42% { --bbespoke-chat-orb-6: 1; } }
 @keyframes bbespoke-chat-orb-7 { 0%, 62%, 100% { --bbespoke-chat-orb-7: 0.15; } 18%, 42% { --bbespoke-chat-orb-7: 1; } }
 
-:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child) > svg {
+/* A live row head is a button once the row has something to open, and a plain
+   div before that, as with a "Thinking…" row whose text has not come yet. Both
+   get the loader. */
+:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child) > svg {
   display: none;
 }
-:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root:not([data-bbespoke-chat-loader="bb"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample]::before {
@@ -696,9 +807,9 @@
   height: 14px;
 }
 /* Drive (default): square pixels sweep diagonally. */
-:root:not([data-bbespoke-chat-loader]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bbespoke-chat-loader="drive"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
-:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bbespoke-chat-loader]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="drive"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root:not([data-bbespoke-chat-loader]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="drive"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
@@ -724,7 +835,7 @@
     bbespoke-chat-px-d 650ms ease-in-out 270ms infinite;
 }
 /* Dots: the same sweep with round pixels. */
-:root[data-bbespoke-chat-loader="dots"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="dots"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bbespoke-chat-loader="dots"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="dots"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="dots"]::before {
@@ -745,7 +856,7 @@
     bbespoke-chat-px-d 650ms ease-in-out 270ms infinite;
 }
 /* Orbit: one lit pixel walks the edge; the centre stays dim. */
-:root[data-bbespoke-chat-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bbespoke-chat-loader="orbit"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="orbit"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="orbit"]::before {
@@ -775,7 +886,7 @@
 @property --bbespoke-chat-coin-t { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --bbespoke-chat-coin-color { syntax: "<color>"; inherits: false; initial-value: #fff; }
 @keyframes bbespoke-chat-coin-t { to { --bbespoke-chat-coin-t: 1; } }
-:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
 :root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
 :root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
 [data-bbespoke-loader-sample="coins"][data-ready]::before {
@@ -1127,94 +1238,6 @@
   font-size: 11.5px !important;
 }
 
-/* ── Minimize while running (minimizeWhileRunning) ───────────────────────────── */
-/* While a response is generating, the prompt box drops to BB's own one-line compact
-   layout, freeing room for the reply. These are BB's compact-composer rules with
-   the trigger swapped for the send button: "Stop run" means a run is live and the
-   box is empty. Typing a follow-up flips it to "Steer current run", so the box
-   grows back as soon as you type, focused or not; voice input keeps the full box. */
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) {
-  overflow: hidden;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-action-row] {
-  inset-block: 0;
-  gap: 0;
-  padding: 0;
-  position: absolute;
-  right: .5rem;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-main] {
-  height: 3rem;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-expanded-only] {
-  display: none!important;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-scroll] {
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-right: 3.5rem;
-  overflow: hidden;
-  height: 3rem!important;
-  min-height: 3rem!important;
-  max-height: 3rem!important;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] {
-  align-items: center;
-  height: 100%;
-  display: flex;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] {
-  text-overflow: ellipsis;
-  width: 100%;
-  max-height: 1.7em;
-  overflow: hidden;
-  white-space: nowrap!important;
-  min-height: 0!important;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable]>*,
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] :where(blockquote,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-li,
-ol,
-p,
-ul) {
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  white-space: inherit;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: inline;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable]>*+:before,
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] :where(blockquote,
-li)>*+:before,
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] :where(ol,
-ul)>li+li:before {
-  content: " ";
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] br {
-  content: " ";
-  display: inline;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] br:after {
-  content: " ";
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .prompt-mention-pill>span:last-child {
-  min-width: 0;
-}
-:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror p.is-editor-empty:first-child:before {
-  content: var(--promptbox-container-compact-placeholder);
-}
-
 /* ── Tree lines (treeLines): an expanded work group reads as a tree ────────────── */
 /* An expanded group ("Explored 10 files, 1 list") lists its tool calls in
    [data-timeline-row-list="bundle"]. The list is indented under the header's icon. A 1px trunk runs
@@ -1287,34 +1310,17 @@ ul)>li+li:before {
   border-left: 0;
 }
 
-/* ── Unread marker (unreadMarker): a quiet "New" on the first unread row ────── */
-/* BB stacks a separator above the row: a 10px wide-tracked accent label and a rule
-   across the width. Where the row below has a label of its own, the separator is
-   clipped away (it stays in the a11y tree as role="separator") and the row's head
-   shows "New" after its label as a quiet note: 11.5px, muted, after the sidebar's
-   green unread dot. It sits inside the head, before the chevron that shows on
-   hover, and does not shrink, so a truncating label can't clip it. Only the row's
-   own head: rows inside an open group stay plain. Message rows keep BB's separator. */
-:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) {
+/* ── Unread marker (unreadMarker): no "New" divider ─────────────────────────── */
+/* BB stacks a separator above the first unread row: a wide-tracked accent "New"
+   and a rule across the width. It takes a row of space, so the thread moves when
+   it shows up with a reply and moves back when BB marks the thread read. Here it
+   takes no space and draws nothing: zero height, its 8px gap given back. It stays
+   in the a11y tree as role="separator". The sidebar's unread dot still shows new
+   activity. */
+:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"] {
   height: 0;
   margin-bottom: -8px;
   overflow: hidden;
-}
-:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"] + [data-timeline-row-id] .group\/timeline-row:not([data-timeline-row-list="bundle"] *) > :is(button, div.inline-flex)::after {
-  order: 1;
-  flex-shrink: 0;
-  margin-inline-start: 2px;
-  padding-inline-start: 9px;
-  background: radial-gradient(circle at 2.5px 50%, var(--success) 2.5px, transparent 3px) no-repeat;
-  content: "New";
-  color: var(--muted-foreground);
-  font-size: 11.5px;
-  font-weight: 400;
-  letter-spacing: normal;
-  line-height: 20px;
-}
-:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"] + [data-timeline-row-id] .group\/timeline-row:not([data-timeline-row-list="bundle"] *) > button > svg:last-child {
-  order: 2;
 }
 
 /* Spatial tooltips (spatial-tooltip.ts, mounted only while messageActions is on):
@@ -1370,7 +1376,7 @@ ul)>li+li:before {
   :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
     transform: none;
   }
-  [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+  [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span > span:has(> span > .animate-shine:first-child)::before,
   .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
   div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
     animation: none !important;
