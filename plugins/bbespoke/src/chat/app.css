@@ -1,0 +1,1387 @@
+/* Chat — BB's native chat restyled in the design language of
+   BeautifulUI (https://www.beautifului.dev, MIT). Geometry, type scale, elevation
+   and motion follow BeautifulUI; every color is derived from the active BB theme.
+
+   Each feature is switchable in the plugin settings. register.tsx mirrors them onto
+   <html> (the tokens come from TOGGLES in settings.ts):
+     data-bbespoke-chat-off     space-separated features turned off: side-chat-width prompt
+                      bubbles code actions rows shimmer caret approval selection
+                      unread banners minimize tree icons panel chrome
+     data-bbespoke-chat-loader  drive | dots | orbit | coins | bb
+     data-bbespoke-chat-chips   surface | outline | plain
+     data-bbespoke-chat-corners square | soft
+   With no attributes (settings still loading) everything uses its default:
+   square corners and plain tool rows, so the first frame already matches. */
+
+:root {
+  /* Preserve the hue of near-neutral themes in older Chromium versions. */
+  --bbespoke-chat-surface: color-mix(in oklab, var(--ink) 4%, var(--canvas));
+  --bbespoke-chat-field: color-mix(in oklab, var(--ink) 7%, var(--canvas));
+  --bbespoke-chat-inset: color-mix(in oklab, var(--ink) 3%, var(--canvas));
+  --bbespoke-chat-hover: color-mix(in oklab, var(--ink) 8%, transparent);
+  --bbespoke-chat-line: color-mix(in oklab, var(--ink) 11%, transparent);
+  --bbespoke-chat-line-strong: color-mix(in oklab, var(--ink) 18%, transparent);
+  --bbespoke-chat-ink: var(--foreground);
+  --bbespoke-chat-ink-2: var(--muted-foreground);
+  --bbespoke-chat-ink-3: var(--subtle-foreground);
+  --bbespoke-chat-radius-chip: 4px;
+  --bbespoke-chat-radius-control: 4px;
+  --bbespoke-chat-radius-card: 4px;
+  --bbespoke-chat-radius-window: 4px;
+  --bbespoke-chat-radius-bubble: 4px;
+  --bbespoke-chat-radius-code: 4px;
+  --bbespoke-chat-radius-pill: 4px;
+  --bbespoke-chat-shadow-soft: 0 1px 2px color-mix(in oklch, black 18%, transparent), 0 2px 6px color-mix(in oklch, black 10%, transparent);
+  --bbespoke-chat-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Corners (corners): "square" (the default above) draws every corner this
+   plugin owns at 4px, pills included; "soft" brings back BeautifulUI's radii. */
+:root[data-bbespoke-chat-corners="soft"] {
+  --bbespoke-chat-radius-chip: 6px;
+  --bbespoke-chat-radius-control: 8px;
+  --bbespoke-chat-radius-card: 10px;
+  --bbespoke-chat-radius-window: 14px;
+  --bbespoke-chat-radius-bubble: 12px;
+  --bbespoke-chat-radius-code: 5px;
+  --bbespoke-chat-radius-pill: 999px;
+}
+
+/* ── Type zones: bb's text tokens, fixed inside the chrome ───────────────────── */
+/* bb's text-2xs/xs/sm/base classes read --text-2xs/xs/sm/base, which grow with
+   the interface size (the Fonts part sets them on <html>). Inside each chrome
+   zone the tokens are redefined once, so every bb element there, including
+   ones no rule below names (pills, labels, new components), takes the calm
+   scale: 11.5px notes, 12px controls, 12.5px rows. Message prose is outside
+   every zone and keeps the interface size. The per-element rules further down
+   stay as the second line; the zones close the gaps between them. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex),
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex),
+:root:not([data-bbespoke-chat-off~="panel"]) section[data-info-section],
+:root:not([data-bbespoke-chat-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5,
+:root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card] {
+  --text-2xs: 11.5px;
+  --text-xs: 12.5px;
+  --text-sm: 12.5px;
+  --text-base: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) :is([data-promptbox-action-row], [data-follow-up-composer-footer]),
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]),
+:root:not([data-bbespoke-chat-off~="chrome"]) :is([data-radix-popper-content-wrapper], .bb-app-toast, [data-testid="command-palette"]) {
+  --text-2xs: 11.5px;
+  --text-xs: 12px;
+  --text-sm: 12.5px;
+  --text-base: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="actions"]) [data-message-column] :is([data-message-action-metadata], .group\/message > .mb-1.justify-end) {
+  --text-2xs: 11.5px;
+  --text-xs: 11.5px;
+  --text-sm: 12px;
+}
+
+@keyframes bbespoke-chat-fade-in { from { opacity: 0; } }
+@keyframes bbespoke-chat-fade-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes bbespoke-chat-shimmer-text { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+/* ── Side chat width (sideChatWidth) ───────────────────────────────────────── */
+/* BB centers both columns already. Give them the main chat's width limit. */
+:root:not([data-bbespoke-chat-off~="side-chat-width"]) [data-bb-plugin="side-chat"] [data-thread-window] .mx-auto.w-full.max-w-none {
+  max-width: 760px;
+}
+
+/* The "Replying to" note and its quote at the top of a side chat: the note at
+   the 11.5px of other quiet notes, the quote with the bubbles' corners. */
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-bb-plugin="side-chat"] [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) {
+  font-size: 11.5px;
+}
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-bb-plugin="side-chat"] [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) + div.rounded-md {
+  border-radius: var(--bbespoke-chat-radius-bubble);
+}
+
+/* ── Prompt bar (promptBar): raised field, 28px controls, filled send ─────────── */
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer] form[data-promptbox] {
+  border-radius: var(--bbespoke-chat-radius-window);
+  border-color: var(--bbespoke-chat-line);
+  background-color: var(--bbespoke-chat-surface);
+  box-shadow: var(--bbespoke-chat-shadow-soft);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer] form[data-promptbox]:focus-within {
+  border-color: var(--bbespoke-chat-line-strong);
+}
+/* The message box follows the interface size, so what you type matches what you
+   send: bb sets the editor in fixed pixels (14px), while messages use --text-sm,
+   which the Fonts part scales from the interface size. Line height keeps bb's
+   24/14 ratio. Unscaled, --text-sm is 14px, so nothing moves without Fonts. */
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox] [data-promptbox-editor-content] .ProseMirror {
+  font-size: var(--text-sm);
+  line-height: calc(var(--text-sm) * 12 / 7);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox] [data-promptbox-submit-action] {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--bbespoke-chat-radius-control);
+  background-color: var(--bbespoke-chat-ink);
+  color: var(--background);
+  transition:
+    background-color 200ms var(--bbespoke-chat-ease-out),
+    color 200ms var(--bbespoke-chat-ease-out),
+    transform 160ms var(--bbespoke-chat-ease-out);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox] [data-promptbox-submit-action]:disabled {
+  background-color: var(--bbespoke-chat-line-strong);
+  color: var(--bbespoke-chat-ink-2);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox] [data-promptbox-submit-action]:not(:disabled):active {
+  transform: scale(0.96);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]) {
+  height: 28px;
+  border-radius: var(--bbespoke-chat-radius-control);
+  color: var(--bbespoke-chat-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--bbespoke-chat-ease-out);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]):not([aria-label="Send options"]):not(:has(> span)) {
+  width: 28px;
+}
+/* Send and its options chevron form one tile. bb hides the chevron with w-0 and
+   aria-hidden; when it shows, the two halves meet with square inner edges. */
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-send-menu] {
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-send-menu] button[aria-label="Send options"] {
+  width: 24px;
+  min-width: 0;
+  padding: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-send-menu] button[aria-label="Send options"][aria-hidden="true"] {
+  width: 0;
+  overflow: hidden;
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-send-menu]:has(button[aria-label="Send options"]:not([aria-hidden="true"])) [data-promptbox-submit-action] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]):active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-promptbox-action-row] button:not([data-promptbox-submit-action]):hover {
+    background-color: var(--bbespoke-chat-hover);
+    color: var(--bbespoke-chat-ink);
+  }
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) section[aria-label="Background commands"] {
+  border-color: transparent;
+  border-radius: var(--bbespoke-chat-radius-card);
+  background-color: var(--bbespoke-chat-surface);
+  box-shadow: 0 0 0 1px var(--bbespoke-chat-line);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) section[aria-label="Background commands"] [aria-label^="Background command"] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* The row under the prompt (project, machine, branch, plugin chips, approval
+   mode). BB's text there grows with the interface text size and stood larger
+   than the prompt's own 12px controls; it takes their size. */
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer],
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] :is(.text-xs, .text-sm, .text-base),
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]),
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) :is(.text-xs, .text-sm, .text-base) {
+  font-size: 12px;
+}
+
+/* Square corners reach the pills in that row: the burn cost chip and the
+   context ring's button are rounded-full. */
+:root:not([data-bbespoke-chat-corners="soft"]):not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] .rounded-full,
+:root:not([data-bbespoke-chat-corners="soft"]):not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) .rounded-full {
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+
+/* One look for every item in that row, BB's and plugins' alike: 24px high,
+   12px regular text, 14px icons (12px chevrons), 6px inside, 4px corners, and a
+   fill only on hover. The burn chip keeps its fill only when it warns. Phones
+   keep the card layout below. */
+@media (min-width: 641px) {
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) {
+    padding-inline: 13px;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) > div {
+    gap: 2px;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button {
+    width: auto;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    margin: 0;
+    padding-inline: 6px;
+    gap: 6px;
+    border-radius: var(--bbespoke-chat-radius-control);
+    font-size: 12px;
+    font-weight: 400;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button:hover {
+    background-color: var(--bbespoke-chat-hover);
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button :is([data-icon-root], svg) {
+    width: 14px;
+    height: 14px;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button :is([data-icon="ChevronDown"], [data-icon="ChevronUp"]) {
+    width: 12px;
+    height: 12px;
+  }
+  /* Icon-only buttons (side chat, the context ring) are square. */
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] :is(button:not(:has(span)), button[aria-label^="Context window"]) {
+    width: 24px;
+    padding: 0;
+  }
+  /* The row is 24px and clips what falls outside it, so an open or focused
+     item's ring is drawn inside its edge rather than outside. */
+  :root:not([data-bbespoke-chat-off~="prompt"]) :is([data-follow-up-composer-footer], [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control])) button:is([data-state="open"], :focus-visible) {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--ring);
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] [data-burn-chip-button] b {
+    font-weight: 500;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] [data-burn-chip-button][data-tone="default"]:not(:hover) {
+    background-color: transparent;
+  }
+}
+
+/* The Context window popup opened from the ring in that row. */
+:root:not([data-bbespoke-chat-off~="prompt"]) .\@container\/context-window {
+  border-radius: var(--bbespoke-chat-radius-card);
+}
+:root:not([data-bbespoke-chat-off~="prompt"]) .\@container\/context-window .text-xs {
+  font-size: 12px;
+}
+
+/* Phone: BB collapses [data-follow-up-composer-footer] (max-height: 0, opacity: 0)
+   and hides full picker labels. Un-hiding opacity without restoring height used to
+   paint empty chips under the keyboard; targeting [data-promptbox-shell] > div
+   also unpacks the composer anchor. Grid only the footer (and the new-thread
+   sibling), keep full labels, and fuse it onto the prompt as one card. */
+@media (max-width: 640px) {
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-anchor] {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer] {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer] [data-promptbox-layout] {
+    height: auto !important;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer] form[data-promptbox] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer],
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    position: relative !important;
+    max-height: unset !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding: 8px;
+    overflow: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    border: 1px solid var(--bbespoke-chat-line);
+    border-top-width: 0;
+    border-bottom-left-radius: var(--bbespoke-chat-radius-window);
+    border-bottom-right-radius: var(--bbespoke-chat-radius-window);
+    background-color: var(--bbespoke-chat-surface);
+    box-shadow: var(--bbespoke-chat-shadow-soft);
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] > div,
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) > div {
+    display: contents;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] [data-promptbox-full-label],
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) [data-promptbox-full-label] {
+    display: block !important;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] [data-promptbox-compact-label],
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) [data-promptbox-compact-label] {
+    display: none !important;
+  }
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-follow-up-composer-footer] button,
+  :root:not([data-bbespoke-chat-off~="prompt"]) [data-app-composer]:not(:has([data-follow-up-composer])) > div:has(> div [data-promptbox-project-control]) button {
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    justify-content: flex-start;
+    padding-inline: 8px;
+    overflow: hidden;
+    border-radius: var(--bbespoke-chat-radius-control);
+    background-color: var(--bbespoke-chat-field);
+    color: var(--bbespoke-chat-ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ── User messages (userBubbles): soft filled bubbles, no border ─────────────── */
+/* Matched by the bubble's own markup (BB's right-aligned message column) as well
+   as the row id: a message you just sent sits in a temporary row whose id is not
+   ":user:" until the server confirms it, and the row-id match alone left that
+   first second in BB's default bubble. */
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-timeline-row-list] .group\/message.ml-auto > div > .rounded-xl,
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-timeline-row-id*=":user-seed:"] .group\/message > div > .rounded-xl,
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-timeline-row-id*=":user:"] .group\/message > div > .rounded-xl {
+  border-color: transparent;
+  border-radius: var(--bbespoke-chat-radius-bubble);
+  background-color: var(--bbespoke-chat-field);
+  padding: 6px 12px;
+}
+/* The action row (time, copy, edit, …) sits right under the bubble; a 4px gap
+   keeps a button's hover or open fill from touching the bubble's edge. */
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-timeline-row-list] .group\/message.ml-auto > div > .rounded-xl + div {
+  margin-top: 4px;
+}
+/* The "Steer" label above a message. BB sizes it text-xs, which grows with the
+   interface text size; it is a quiet note, so it takes the durations' 11.5px. */
+:root:not([data-bbespoke-chat-off~="bubbles"]) [data-timeline-row-list] .group\/message .mb-1.justify-end > span.text-xs.leading-none {
+  font-size: 11.5px;
+  color: var(--bbespoke-chat-ink-3);
+}
+
+/* Thread, file, and agent mention pills (in messages, the composer, titles) are
+   rounded-full; square corners reach them too. */
+:root:not([data-bbespoke-chat-corners="soft"]) .prompt-mention-pill {
+  border-radius: var(--bbespoke-chat-radius-chip);
+}
+
+/* Keep BB's light-mode mention gradient without Chromium's pink tint. */
+:root:not(.dark) [data-timeline-row-list] .prompt-mention-pill {
+  --pill-surface: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--ink) 4.4%, var(--canvas)),
+    color-mix(in oklab, var(--ink) 4.7%, var(--canvas))
+  );
+}
+
+/* ── Code (codeChips): inline code as hairline chips, blocks as hairline cards ── */
+:root:not([data-bbespoke-chat-off~="code"]) [data-timeline-row-list] [data-markdown-preview] :not(pre) > code {
+  border-radius: var(--bbespoke-chat-radius-code);
+  background-color: var(--bbespoke-chat-inset);
+  box-shadow: 0 0 0 1px var(--bbespoke-chat-line);
+  color: var(--bbespoke-chat-ink-2);
+  font-size: 11.5px;
+  padding: 1px 5px;
+}
+/* BB wraps fenced blocks in a card with a wrap/copy header. Keep that chrome:
+   one hairline card, a 32px toolbar (language + chips), then the code flush
+   underneath — not a second rounded pre nested inside the wrapper. */
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) {
+  --bbespoke-chat-code-header: 32px;
+  overflow: hidden;
+  border-color: transparent;
+  border-radius: var(--bbespoke-chat-radius-card);
+  background-color: var(--bbespoke-chat-inset);
+  box-shadow: 0 0 0 1px var(--bbespoke-chat-line);
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child {
+  align-items: center;
+  height: var(--bbespoke-chat-code-header);
+  min-height: var(--bbespoke-chat-code-header);
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--bbespoke-chat-line);
+  background-color: var(--bbespoke-chat-surface);
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child > span {
+  /* The label is font-mono; the Fonts code size (!important) made it code-sized. */
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--bbespoke-chat-ink-3);
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child > span:empty::before {
+  content: "Code";
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: var(--bbespoke-chat-radius-chip);
+  color: var(--bbespoke-chat-ink-2);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--bbespoke-chat-ease-out);
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
+  transform: scale(0.94);
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button[aria-pressed="true"] {
+  background-color: var(--bbespoke-chat-hover);
+  color: var(--bbespoke-chat-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:hover {
+    background-color: var(--bbespoke-chat-hover);
+    color: var(--bbespoke-chat-ink);
+  }
+}
+:root:not([data-bbespoke-chat-off~="code"]) :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] pre {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ── Message actions (messageActions): hover chips; spatial tooltips live in JS ─ */
+/* The action row clips at its 20px height, so keyboard focus is an inset ring
+   on the hover fill instead of bb's outline outside the button. */
+:root:not([data-bbespoke-chat-off~="actions"]) [data-message-column] button.size-5:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--ring);
+  background-color: var(--bbespoke-chat-hover);
+}
+/* The message "More" menu (a portal, outside the timeline): 4px card corners,
+   12px items, and its time at 11.5px like the time beside the actions. */
+:root:not([data-bbespoke-chat-off~="actions"]) [role="menu"]:has([data-message-metadata]) {
+  border-radius: var(--bbespoke-chat-radius-card);
+}
+:root:not([data-bbespoke-chat-off~="actions"]) [role="menu"]:has([data-message-metadata]) [role="menuitem"] {
+  font-size: 12px;
+}
+:root:not([data-bbespoke-chat-off~="actions"]) [role="menu"] [data-message-metadata] {
+  font-size: 11.5px;
+}
+/* The time and other notes beside a message's actions. BB's text-xs grows with
+   the interface text size; they take the 11.5px of the other quiet notes. */
+:root:not([data-bbespoke-chat-off~="actions"]) [data-timeline-row-list] [data-message-action-metadata],
+:root:not([data-bbespoke-chat-off~="actions"]) [data-timeline-row-list] [data-message-action-metadata] :is(.text-xs, .text-sm) {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+:root:not([data-bbespoke-chat-off~="actions"]) [data-message-column] button.size-5[aria-label] {
+  border-radius: var(--bbespoke-chat-radius-chip);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-bbespoke-chat-off~="actions"]) [data-message-column] button.size-5[aria-label]:hover {
+    background-color: var(--bbespoke-chat-hover);
+  }
+}
+
+/* ── Work rows (workRows): pill headers, guide line, smoother expand ─────────── */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > button {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--bbespoke-chat-radius-control);
+  padding-block: 2px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+/* Centre the icon and title. BB draws a row head as an inline box in a line
+   sized by the larger interface text, and lines up the icon and title on the
+   icon's bottom edge: the text sat about 2px above the middle of its chip, with
+   extra space under it. As flex boxes, both sit in the exact middle. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) {
+  display: flex;
+  width: fit-content;
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) > span:first-child {
+  display: flex;
+  align-items: center;
+}
+/* Inside an open group, every row gets a chip's box: the same inner space, so
+   all icons line up, and the same outer space, so rows keep one rhythm. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="bundle"] .group\/timeline-row > :is(button, div.inline-flex) {
+  margin-block: 2px;
+  padding-inline: 8px;
+}
+/* At the top level, a Thought row keeps its icon on the text column; its inner
+   space goes outward, so the hover box is even on both sides, like a chip's. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*="reasoning"] .group\/timeline-row > button {
+  margin-inline-start: -8px;
+  padding-inline: 8px;
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) .text-sm,
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm,
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm .text-sm {
+  font-size: 12.5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > button:hover {
+    background-color: var(--bbespoke-chat-hover);
+    transition-duration: 0ms;
+  }
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div {
+  margin-left: 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--bbespoke-chat-line);
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid,
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div {
+  transition-duration: 300ms;
+  transition-timing-function: var(--bbespoke-chat-ease-out);
+}
+/* Keyboard focus: BB's 3px near-white outline reads as a selection box; show the
+   pill's hover fill with a firmer hairline instead, still clearly visible. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > button:focus-visible {
+  outline: none;
+  background-color: var(--bbespoke-chat-hover);
+  box-shadow: 0 0 0 1px var(--bbespoke-chat-line-strong);
+}
+/* Log details (Provisioned thread and other op rows): here the details panel is a
+   sibling of the row group. Instead of BB's bordered terminal box, the log reads as
+   child rows under the header, like an expanded work group: guide line, no card,
+   the work rows' sans type and 22px rhythm. */
+/* Only log panels (a bordered box holding a <pre>): work groups share this sibling
+   layout but already draw their own tree lines, and a second guide line doubles them. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div:has(> .rounded-lg.border pre) {
+  margin-left: 14px;
+  padding-left: 12px;
+  padding-right: 0;
+  border-left: 1px solid var(--bbespoke-chat-line);
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div > .rounded-lg.border {
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div > .rounded-lg.border pre {
+  padding: 0 0 2px;
+  /* BB dims op rows to 40%; keep the log lines from outshining their header. */
+  color: color-mix(in oklab, var(--bbespoke-chat-ink-3) 70%, transparent);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 22px;
+  opacity: 1;
+}
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.inline-flex) .tabular-nums {
+  /* The row's own font with even-width digits: no monospace inside a sans row. */
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--bbespoke-chat-ink-3);
+}
+/* Thread and file mention pills inside a row head ("Sent to [P2 Cost row
+   writers]") are text-xs with their own padding: 13.7px text in a 22px pill
+   beside the row's 12.5px. In a row they take the row's size and height. */
+:root:not([data-bbespoke-chat-off~="rows"]) .group\/timeline-row > :is(button, div.inline-flex) .prompt-mention-pill {
+  padding-block: 0;
+  font-size: inherit;
+  line-height: 18px;
+}
+/* Status words in a row ("2 errors", "interrupted"): BB sets them in the code
+   font, whose wide space pushed "errors" away from its number, and a code size
+   from the Fonts settings (!important) made them larger than the row. They take
+   the row's own font at the durations' size. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div) .font-mono {
+  font-family: inherit;
+  font-size: 11.5px !important;
+}
+
+/* ── Tool call rows (toolChips): plain (default) = no background or border,
+      outline = hairline, surface = fill + hairline ───────────────────────────── */
+/* The box geometry is the same in every style, so "plain" only takes away the
+   fill and hairline: icons stay on the same line and rows keep their rhythm. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+  > .rounded-md > .group\/timeline-row > button {
+  margin-block: 2px;
+  padding-inline: 8px;
+}
+:root:is([data-bbespoke-chat-chips="outline"], [data-bbespoke-chat-chips="surface"]) [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+  > .rounded-md > .group\/timeline-row > button {
+  box-shadow: 0 0 0 1px var(--bbespoke-chat-line);
+}
+:root[data-bbespoke-chat-chips="surface"] [data-timeline-row-id]:not([data-timeline-row-id*=":turn:"]):not([data-timeline-row-id*=":assistant:"]):not([data-timeline-row-id*=":user"]):not([data-timeline-row-id*="reasoning"]):not([data-timeline-row-id*=":error:"])
+  > .rounded-md > .group\/timeline-row > button {
+  background-color: var(--bbespoke-chat-surface);
+}
+
+/* "Thinking…" (and "Working…" with details) after a sent message: bb draws a
+   full row head there, but after the row list, so the rules above, which start
+   at [data-timeline-row-list], miss it. It gets the same head: 12.5px, centred,
+   and the pixel loader (rules below) in place of bb's icon. */
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: 2px;
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) :is(.text-sm, .text-xs) {
+  font-size: 12.5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-bbespoke-chat-off~="rows"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > button:hover {
+    background-color: var(--bbespoke-chat-hover);
+  }
+}
+
+:root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine) svg[data-icon-root] {
+  display: none;
+}
+
+/* ── Loading (loader): BeautifulUI's pixel loaders replace the pending row icon ── */
+/* "Working…" at the end of a live run is BB's plain text-sm label. It reads as a
+   pending work row: the rows' 12.5px, their loader before it (rules below). */
+:root:not([data-bbespoke-chat-off~="rows"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
+  gap: 6px;
+  font-size: 12.5px;
+}
+@property --bbespoke-chat-px-a { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-px-b { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-px-c { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-px-d { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-0 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-1 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-2 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-3 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-4 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-5 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-6 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@property --bbespoke-chat-orb-7 { syntax: "<number>"; inherits: false; initial-value: 0.15; }
+@keyframes bbespoke-chat-px-a { 0%, 62%, 100% { --bbespoke-chat-px-a: 0.15; } 18%, 42% { --bbespoke-chat-px-a: 1; } }
+@keyframes bbespoke-chat-px-b { 0%, 62%, 100% { --bbespoke-chat-px-b: 0.15; } 18%, 42% { --bbespoke-chat-px-b: 1; } }
+@keyframes bbespoke-chat-px-c { 0%, 62%, 100% { --bbespoke-chat-px-c: 0.15; } 18%, 42% { --bbespoke-chat-px-c: 1; } }
+@keyframes bbespoke-chat-px-d { 0%, 62%, 100% { --bbespoke-chat-px-d: 0.15; } 18%, 42% { --bbespoke-chat-px-d: 1; } }
+@keyframes bbespoke-chat-orb-0 { 0%, 62%, 100% { --bbespoke-chat-orb-0: 0.15; } 18%, 42% { --bbespoke-chat-orb-0: 1; } }
+@keyframes bbespoke-chat-orb-1 { 0%, 62%, 100% { --bbespoke-chat-orb-1: 0.15; } 18%, 42% { --bbespoke-chat-orb-1: 1; } }
+@keyframes bbespoke-chat-orb-2 { 0%, 62%, 100% { --bbespoke-chat-orb-2: 0.15; } 18%, 42% { --bbespoke-chat-orb-2: 1; } }
+@keyframes bbespoke-chat-orb-3 { 0%, 62%, 100% { --bbespoke-chat-orb-3: 0.15; } 18%, 42% { --bbespoke-chat-orb-3: 1; } }
+@keyframes bbespoke-chat-orb-4 { 0%, 62%, 100% { --bbespoke-chat-orb-4: 0.15; } 18%, 42% { --bbespoke-chat-orb-4: 1; } }
+@keyframes bbespoke-chat-orb-5 { 0%, 62%, 100% { --bbespoke-chat-orb-5: 0.15; } 18%, 42% { --bbespoke-chat-orb-5: 1; } }
+@keyframes bbespoke-chat-orb-6 { 0%, 62%, 100% { --bbespoke-chat-orb-6: 0.15; } 18%, 42% { --bbespoke-chat-orb-6: 1; } }
+@keyframes bbespoke-chat-orb-7 { 0%, 62%, 100% { --bbespoke-chat-orb-7: 0.15; } 18%, 42% { --bbespoke-chat-orb-7: 1; } }
+
+:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child) > svg {
+  display: none;
+}
+:root:not([data-bbespoke-chat-loader="bb"]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bbespoke-chat-loader="bb"]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root:not([data-bbespoke-chat-loader="bb"]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+[data-bbespoke-loader-sample]::before {
+  --bbespoke-chat-px-on: var(--bbespoke-chat-ink);
+  content: "";
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+/* Drive (default): square pixels sweep diagonally. */
+:root:not([data-bbespoke-chat-loader]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="drive"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root:not([data-bbespoke-chat-loader]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bbespoke-chat-loader="drive"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root:not([data-bbespoke-chat-loader]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="drive"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+:root[data-bbespoke-chat-loader="coins"]:not([data-bbespoke-chat-coins-ready]) div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+[data-bbespoke-loader-sample="drive"]::before,
+[data-bbespoke-loader-sample="coins"]:not([data-ready])::before {
+  background:
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-c) * 100%), transparent) 0 0) 5px 0px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-d) * 100%), transparent) 0 0) 10px 0px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-a) * 100%), transparent) 0 0) 0px 5px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 0 0) 5px 5px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-c) * 100%), transparent) 0 0) 10px 5px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 0 0) 0px 10px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-c) * 100%), transparent) 0 0) 5px 10px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-d) * 100%), transparent) 0 0) 10px 10px / 4px 4px no-repeat;
+  animation:
+    bbespoke-chat-px-a 650ms ease-in-out 0ms infinite,
+    bbespoke-chat-px-b 650ms ease-in-out 90ms infinite,
+    bbespoke-chat-px-c 650ms ease-in-out 180ms infinite,
+    bbespoke-chat-px-d 650ms ease-in-out 270ms infinite;
+}
+/* Dots: the same sweep with round pixels. */
+:root[data-bbespoke-chat-loader="dots"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="dots"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bbespoke-chat-loader="dots"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+[data-bbespoke-loader-sample="dots"]::before {
+  background:
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 90%, transparent) 0px 0px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-c) * 100%), transparent) 90%, transparent) 5px 0px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-d) * 100%), transparent) 90%, transparent) 10px 0px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-a) * 100%), transparent) 90%, transparent) 0px 5px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 90%, transparent) 5px 5px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-c) * 100%), transparent) 90%, transparent) 10px 5px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-b) * 100%), transparent) 90%, transparent) 0px 10px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-c) * 100%), transparent) 90%, transparent) 5px 10px / 4px 4px no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-px-d) * 100%), transparent) 90%, transparent) 10px 10px / 4px 4px no-repeat;
+  animation:
+    bbespoke-chat-px-a 650ms ease-in-out 0ms infinite,
+    bbespoke-chat-px-b 650ms ease-in-out 90ms infinite,
+    bbespoke-chat-px-c 650ms ease-in-out 180ms infinite,
+    bbespoke-chat-px-d 650ms ease-in-out 270ms infinite;
+}
+/* Orbit: one lit pixel walks the edge; the centre stays dim. */
+:root[data-bbespoke-chat-loader="orbit"] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="orbit"] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bbespoke-chat-loader="orbit"] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+[data-bbespoke-loader-sample="orbit"]::before {
+  background:
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-0) * 100%), transparent) 0 0) 0px 0px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-1) * 100%), transparent) 0 0) 5px 0px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-2) * 100%), transparent) 0 0) 10px 0px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-7) * 100%), transparent) 0 0) 0px 5px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) 7%, transparent) 0 0) 5px 5px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-3) * 100%), transparent) 0 0) 10px 5px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-6) * 100%), transparent) 0 0) 0px 10px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-5) * 100%), transparent) 0 0) 5px 10px / 4px 4px no-repeat,
+    linear-gradient(color-mix(in oklab, var(--bbespoke-chat-px-on) calc(var(--bbespoke-chat-orb-4) * 100%), transparent) 0 0) 10px 10px / 4px 4px no-repeat;
+  animation:
+    bbespoke-chat-orb-0 950ms ease-in-out 0ms infinite,
+    bbespoke-chat-orb-1 950ms ease-in-out 110ms infinite,
+    bbespoke-chat-orb-2 950ms ease-in-out 220ms infinite,
+    bbespoke-chat-orb-3 950ms ease-in-out 330ms infinite,
+    bbespoke-chat-orb-4 950ms ease-in-out 440ms infinite,
+    bbespoke-chat-orb-5 950ms ease-in-out 550ms infinite,
+    bbespoke-chat-orb-6 950ms ease-in-out 660ms infinite,
+    bbespoke-chat-orb-7 950ms ease-in-out 770ms infinite;
+}
+
+/* Coins: Originkit's ring of tumbling coins, painted by coins-worklet.ts. One loop
+   (10.472s) turns the ring once and tumbles each coin twice. */
+@property --bbespoke-chat-coin-t { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --bbespoke-chat-coin-color { syntax: "<color>"; inherits: false; initial-value: #fff; }
+@keyframes bbespoke-chat-coin-t { to { --bbespoke-chat-coin-t: 1; } }
+:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+:root[data-bbespoke-chat-loader="coins"][data-bbespoke-chat-coins-ready] div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before,
+[data-bbespoke-loader-sample="coins"][data-ready]::before {
+  --bbespoke-chat-coin-color: var(--bbespoke-chat-ink);
+  background: paint(bbespoke-chat-coins);
+  animation: bbespoke-chat-coin-t 10.472s linear infinite;
+}
+
+/* ── Shimmer (shimmer): brighter, faster band on pending labels ─────────────── */
+/* BB used to shine `.animate-shine` with a text-clipped gradient. It now uses an
+   APNG mask over the whole box plus `-webkit-text-fill-color`. A background
+   gradient on that mask paints a gray pill instead of a band through the
+   glyphs, so drop the mask and clip BeautifulUI's band to the text. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-bbespoke-chat-off~="shimmer"]) #thread-detail-timeline-panel .animate-shine {
+    -webkit-mask-image: none;
+    mask-image: none;
+    will-change: auto;
+    background-image: linear-gradient(90deg, var(--bbespoke-chat-ink-3) 35%, var(--bbespoke-chat-ink) 50%, var(--bbespoke-chat-ink-3) 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: bbespoke-chat-shimmer-text 1.4s linear infinite;
+  }
+}
+
+/* ── Streaming caret (streamingCaret): trails the reply while the run is live ── */
+:root:not([data-bbespoke-chat-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
+  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id]) [data-markdown-preview]
+  > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
+:root:not([data-bbespoke-chat-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
+  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id]) [data-markdown-preview]
+  > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  margin-left: 3px;
+  border-radius: 1px;
+  background-color: var(--bbespoke-chat-ink);
+  transform: translateY(1px);
+  /* No fade-in: the caret is recreated on every streamed chunk, so a fade would blink. */
+}
+
+/* ── Approval cards (approvalCard): permission requests and agent questions ──── */
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="approval-banner"],
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] {
+  border-color: transparent;
+  border-radius: var(--bbespoke-chat-radius-card);
+  background-color: var(--bbespoke-chat-surface);
+  box-shadow: 0 0 0 1px var(--bbespoke-chat-line), var(--bbespoke-chat-shadow-soft);
+  animation: bbespoke-chat-fade-up 380ms var(--bbespoke-chat-ease-out) both;
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) > div:first-child {
+  border-color: var(--bbespoke-chat-line);
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) h3 {
+  font-size: 14px;
+  color: var(--bbespoke-chat-ink);
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap {
+  height: 27px;
+  padding-inline: 12px;
+  border-radius: var(--bbespoke-chat-radius-pill);
+  font-size: 13px;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease,
+    transform 150ms var(--bbespoke-chat-ease-out);
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap:not(:disabled):active {
+  transform: scale(0.96);
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] fieldset button.w-full.items-start {
+  border-radius: var(--bbespoke-chat-radius-control);
+  padding-block: 5px;
+  color: var(--bbespoke-chat-ink-2);
+  transition: background-color 100ms ease, color 200ms ease;
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] fieldset button.w-full.items-start.bg-surface-selected {
+  background-color: var(--bbespoke-chat-hover);
+  color: var(--bbespoke-chat-ink);
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] fieldset button.w-full.items-start > span.size-4 {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--bbespoke-chat-line-strong);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] fieldset button.w-full.items-start > span.size-4.bg-primary {
+  box-shadow: none;
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) > div:first-child button[aria-controls][aria-expanded] {
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+/* Option shortcuts are kbd: the Fonts code size (!important) made them larger
+   than the option labels beside them. */
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] fieldset button kbd {
+  font-family: inherit;
+  font-size: 11.5px !important;
+}
+:root:not([data-bbespoke-chat-off~="approval"]) section[data-testid="user-question-banner"] fieldset textarea {
+  border-color: transparent;
+  border-radius: var(--bbespoke-chat-radius-control);
+  background-color: var(--bbespoke-chat-field);
+}
+
+/* ── Selection pill (selectionPill): Add to chat / Reply in side chat ───────── */
+:root:not([data-bbespoke-chat-off~="selection"]) [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) {
+  --tw-enter-scale: 0.96;
+  gap: 2px;
+  padding: 4px;
+  border-color: transparent;
+  border-radius: var(--bbespoke-chat-radius-pill);
+  box-shadow:
+    0 0 0 1px var(--bbespoke-chat-line),
+    0 8px 24px -6px color-mix(in oklch, black 35%, transparent),
+    0 2px 6px color-mix(in oklch, black 12%, transparent);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation-duration: 180ms;
+  animation-timing-function: var(--bbespoke-chat-ease-out);
+}
+:root:not([data-bbespoke-chat-off~="selection"]) [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) button {
+  height: 28px;
+  gap: 4px;
+  padding: 0 10px;
+  border-radius: var(--bbespoke-chat-radius-pill);
+  font-size: 12px;
+  transition:
+    background-color 150ms ease,
+    transform 150ms var(--bbespoke-chat-ease-out);
+}
+:root:not([data-bbespoke-chat-off~="selection"]) [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) button:hover {
+  background-color: var(--bbespoke-chat-hover);
+}
+:root:not([data-bbespoke-chat-off~="selection"]) [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) button:active {
+  transform: scale(0.96);
+}
+:root:not([data-bbespoke-chat-off~="selection"]) [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) span[aria-hidden="true"] {
+  background-color: var(--bbespoke-chat-line-strong);
+}
+
+/* ── Thread panel (threadPanel): the Info tab beside the chat ──────────────── */
+/* bb sizes the panel with text-xs and text-2xs, which grow with the interface
+   size; at 16px the 96px label column cut off "Environment", "Merge base" and
+   "Pull request". The panel takes the chat's scale: 12.5px rows and values,
+   12px section headings, 11.5px details (ages, counts, "Files changed").
+   Property rows are bb's shared dt/dd pair; sections are [data-info-section]. */
+:root:not([data-bbespoke-chat-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5,
+:root:not([data-bbespoke-chat-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5 :is(.text-xs, .text-sm),
+:root:not([data-bbespoke-chat-off~="panel"]) section[data-info-section] :is(.text-xs, .text-sm) {
+  font-size: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="panel"]) section[data-info-section] h3.text-xs {
+  font-size: 12px;
+}
+:root:not([data-bbespoke-chat-off~="panel"]) section[data-info-section] .text-2xs,
+:root:not([data-bbespoke-chat-off~="panel"]) :is(dt, dd).m-0.text-xs.leading-5 .text-2xs {
+  font-size: 11.5px;
+}
+/* Count badges beside headings, the heading's toggle, and pills in values
+   (the pull request's "Open") take the 4px corners. Commit dots stay round:
+   they sit in section bodies, not beside headings or in values. */
+:root:not([data-bbespoke-chat-corners="soft"]):not([data-bbespoke-chat-off~="panel"]) section[data-info-section] :is(h3 + span.rounded-full, h3 button > span.rounded-full, h3 button),
+:root:not([data-bbespoke-chat-corners="soft"]):not([data-bbespoke-chat-off~="panel"]) dd.m-0.text-xs.leading-5 a[aria-label^="Pull request "] .rounded-full.border {
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+/* The pull request link (number, state badge, checks) refuses to shrink; in a
+   narrow panel it wraps onto a second line instead of being cut. */
+:root:not([data-bbespoke-chat-off~="panel"]) dd.m-0.text-xs.leading-5 a[aria-label^="Pull request "] {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  overflow: visible;
+}
+:root:not([data-bbespoke-chat-off~="panel"]) dd.m-0.text-xs.leading-5 > span:has(> a[aria-label^="Pull request "]) {
+  height: auto;
+  min-height: 20px;
+}
+/* The floating thread context card shares the Info rows' kit: the same sizes,
+   4px card and row corners. */
+:root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card] {
+  border-radius: var(--bbespoke-chat-radius-card);
+}
+:root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card-section] h3 {
+  font-size: 12px;
+}
+:root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card-row] {
+  font-size: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card-row-trailing] {
+  font-size: 11.5px;
+}
+:root:not([data-bbespoke-chat-off~="panel"]) [data-thread-context-card] .rounded-md:has(> [data-thread-context-card-row]) {
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+
+/* ── App chrome (appChrome): the rest of bb at the chat's scale ──────────────── */
+/* Focus that bb hides or clips. The Files search drops its ring
+   (focus-visible:ring-0); open file tabs sit in a 28px scroller that clips a
+   ring drawn outside them; the compact Recents expander shows focus only as a
+   12px chevron's colour change. All three get an inset ring. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-panel-new-tab-page] input[role="combobox"]:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-testid="thread-secondary-panel-top-chrome"] [data-tab-pill] > button:focus-visible {
+  --tw-ring-inset: inset;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-root-compose-mobile-recents] button[aria-expanded]:focus-visible {
+  border-radius: var(--bbespoke-chat-radius-control);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+/* A focused split-pane title: 4px highlight, the title at the sidebar's 14px. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-pane-header-focus-tab] {
+  border-radius: var(--bbespoke-chat-radius-control);
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-pane-header-focus-tab] > .text-sm {
+  font-size: 14px;
+}
+/* The composer's loading placeholder has the ready field's corners, so the
+   empty-thread screen does not change shape when the composer mounts. */
+:root:not([data-bbespoke-chat-off~="prompt"]) [data-composer-placeholder="loading"] {
+  border-radius: var(--bbespoke-chat-radius-window);
+}
+
+/* Menus and context menus (file actions, panel tabs, Theme picker): 4px card
+   corners and 12px items, like the message menu. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-radix-popper-content-wrapper] > [role="menu"].rounded-md {
+  border-radius: var(--bbespoke-chat-radius-card);
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-radix-popper-content-wrapper] > [role="menu"].rounded-md :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+  font-size: 12px;
+}
+/* Dialogs, tooltips, and toasts. A rule on [role="tooltip"] alone would hit
+   Radix's hidden description, so the visible tooltip surface is matched. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [role="dialog"].fixed.shadow-sm {
+  border-radius: var(--bbespoke-chat-radius-window);
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-radix-popper-content-wrapper] > .bg-primary.text-primary-foreground:has([role="tooltip"]) {
+  border-radius: var(--bbespoke-chat-radius-chip);
+  font-size: 12px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) .bb-app-toast .rounded-md.bg-popover {
+  border-radius: var(--bbespoke-chat-radius-card);
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) .bb-app-toast .text-sm.font-medium {
+  font-size: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) .bb-app-toast .text-xs {
+  font-size: 12px;
+}
+/* Command palette: rows at 12.5px with 4px selection boxes, details at 11.5px,
+   and shortcut keys in the sans face at 11.5px (the Fonts code size made them
+   as large as the labels and the rows taller). */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-testid="command-palette"] [data-palette-action-kind] {
+  border-radius: var(--bbespoke-chat-radius-chip);
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-testid="command-palette"] .text-sm {
+  font-size: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-testid="command-palette"] :is([data-palette-thread-metadata], [data-palette-thread-excerpt]) {
+  font-size: 11.5px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-testid="command-palette"] kbd {
+  font-family: var(--font-sans) !important;
+  font-size: 11.5px !important;
+  line-height: 16px !important;
+}
+
+/* Files list (new tab): the trailing age and the hover "open" swap places with
+   different widths, so long names jumped; reserve one width at 11.5px. The
+   Recent count is font-mono beside a sans heading. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-panel-new-tab-page] [role="group"] .ml-auto.flex.shrink-0.items-center.justify-end {
+  min-inline-size: 4.5em;
+  font-size: 11.5px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-panel-new-tab-page] [role="group"] .font-mono.text-muted-foreground {
+  font-family: var(--font-sans) !important;
+  font-size: 11.5px !important;
+  font-variant-numeric: tabular-nums;
+}
+/* Settings → Updates and Appearance. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-updates-domain] [data-provider-row] {
+  font-size: 12.5px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-updates-domain] [data-version-metadata],
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-updates-domain] .font-mono.text-2xs {
+  font-size: 11.5px !important;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) button[aria-label="Theme"] {
+  border-radius: var(--bbespoke-chat-radius-control);
+  font-size: 12px;
+}
+/* Plugins page: filter counts as 4px chips; a plugin's version beside its
+   other details, not at the code size. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-category-option-count] {
+  border-radius: var(--bbespoke-chat-radius-chip);
+  font-size: 11.5px;
+}
+:root:not([data-bbespoke-chat-off~="chrome"]) dd.min-w-0.text-xs > span.font-mono {
+  font-size: inherit !important;
+}
+
+/* ── Composer banners (mergedBanners): one card instead of a stack ──────────── */
+/* BB gives each banner above the composer (background commands, git, parent and
+   child threads) its own bordered card, 8px apart. The banners keep their own
+   boxes here and join into one card: gaps close, shared edges collapse onto each
+   other, and only the outer corners round. The chrome stays on the banners rather
+   than the stack, so anything else in there (a plugin strip) keeps its own space
+   instead of becoming an empty row, and nothing is clipped. */
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid:has(> section[aria-label]:not([data-testid$="-banner"])) {
+  gap: 0;
+}
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) {
+  border: 1px solid var(--bbespoke-chat-line);
+  border-radius: 0;
+  background-color: var(--bbespoke-chat-surface);
+  box-shadow: none;
+}
+/* Neighbouring banners share an edge; only the ends of a run of them round, so
+   a question or approval card between them never joins the stack. */
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) + section[aria-label]:not([data-testid$="-banner"]) {
+  margin-top: -1px;
+}
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]):not(section[aria-label]:not([data-testid$="-banner"]) + section[aria-label]:not([data-testid$="-banner"])) {
+  border-top-left-radius: var(--bbespoke-chat-radius-card);
+  border-top-right-radius: var(--bbespoke-chat-radius-card);
+}
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]):not(:has(+ section[aria-label]:not([data-testid$="-banner"]))) {
+  border-bottom-left-radius: var(--bbespoke-chat-radius-card);
+  border-bottom-right-radius: var(--bbespoke-chat-radius-card);
+}
+/* Anything that is not a banner keeps the stack's original 8px spacing:
+   approval and question cards, and plugin strips. */
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid:has(> section[aria-label]:not([data-testid$="-banner"])) > :not(section[aria-label]:not([data-testid$="-banner"])):not([data-bb-plugin-root]) {
+  margin-block: 8px;
+}
+/* Banner text takes the composer's 12px; timers and model names the 11.5px of
+   other quiet notes, in the row's font (the model name was code font). */
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) .text-xs {
+  font-size: 12px;
+}
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) .tabular-nums {
+  font-size: 11.5px;
+}
+:root:not([data-bbespoke-chat-off~="banners"]) [data-app-composer] > div.grid > section[aria-label]:not([data-testid$="-banner"]) .font-mono.text-2xs[title^="Model:"] {
+  font-family: inherit;
+  font-size: 11.5px !important;
+}
+
+/* ── Minimize while running (minimizeWhileRunning) ───────────────────────────── */
+/* While a response is generating, the prompt box drops to BB's own one-line compact
+   layout, freeing room for the reply. These are BB's compact-composer rules with
+   the trigger swapped for the send button: "Stop run" means a run is live and the
+   box is empty. Typing a follow-up flips it to "Steer current run", so the box
+   grows back as soon as you type, focused or not; voice input keeps the full box. */
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) {
+  overflow: hidden;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-action-row] {
+  inset-block: 0;
+  gap: 0;
+  padding: 0;
+  position: absolute;
+  right: .5rem;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-main] {
+  height: 3rem;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-expanded-only] {
+  display: none!important;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-scroll] {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 3.5rem;
+  overflow: hidden;
+  height: 3rem!important;
+  min-height: 3rem!important;
+  max-height: 3rem!important;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] {
+  align-items: center;
+  height: 100%;
+  display: flex;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] {
+  text-overflow: ellipsis;
+  width: 100%;
+  max-height: 1.7em;
+  overflow: hidden;
+  white-space: nowrap!important;
+  min-height: 0!important;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable]>*,
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] :where(blockquote,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+ol,
+p,
+ul) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  white-space: inherit;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: inline;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable]>*+:before,
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] :where(blockquote,
+li)>*+:before,
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] :where(ol,
+ul)>li+li:before {
+  content: " ";
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] br {
+  content: " ";
+  display: inline;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] br:after {
+  content: " ";
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .prompt-mention-pill>span:last-child {
+  min-width: 0;
+}
+:root:not([data-bbespoke-chat-off~="minimize"]) [data-follow-up-composer]:has([data-promptbox-submit-action][aria-label="Stop run"]) [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror p.is-editor-empty:first-child:before {
+  content: var(--promptbox-container-compact-placeholder);
+}
+
+/* ── Tree lines (treeLines): an expanded work group reads as a tree ────────────── */
+/* An expanded group ("Explored 10 files, 1 list") lists its tool calls in
+   [data-timeline-row-list="bundle"]. The list is indented under the header's icon. A 1px trunk runs
+   the full height of every row but the last; each row adds only the rounded curve
+   into its icon (centred 14px down: 2px margin, 2px padding, half the 20px line), so strokes never stack. Colours are opaque
+   (ink mixed into the background) for the same reason: where lines meet, nothing
+   darkens. The running row is the current node: its curve and the trunk leading
+   down to it from the header are lit. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] {
+  --bbespoke-chat-tree-dim: color-mix(in oklab, var(--ink) 22%, var(--background));
+  --bbespoke-chat-tree-lit: color-mix(in oklab, var(--ink) 72%, var(--background));
+  position: relative;
+  margin-left: 7px;
+  padding-left: 16px;
+}
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id] {
+  position: relative;
+}
+/* Trunk. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -16px;
+  width: 1px;
+  background: var(--bbespoke-chat-tree-dim);
+  pointer-events: none;
+}
+/* The first row's trunk reaches up to meet the header. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child:not(:last-child)::after {
+  top: -4px;
+}
+/* Elbow: just the curve; the trunk supplies the straight part. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -16px;
+  width: 10px;
+  height: 6px;
+  border-bottom: 1px solid var(--bbespoke-chat-tree-dim);
+  border-left: 1px solid var(--bbespoke-chat-tree-dim);
+  border-bottom-left-radius: 6px;
+  pointer-events: none;
+}
+/* The last row has no trunk, so its elbow carries the straight part itself. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:last-child::before {
+  top: 0;
+  height: 14px;
+}
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child:last-child::before {
+  top: -4px;
+  height: 18px;
+}
+/* Current node: the running row's curve, and the path above it, light up. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine)::before {
+  border-color: var(--bbespoke-chat-tree-lit);
+}
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(~ [data-timeline-row-id] .animate-shine)::after {
+  background: var(--bbespoke-chat-tree-lit);
+}
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine):not(:last-child)::after {
+  background: linear-gradient(var(--bbespoke-chat-tree-lit) 0 14px, var(--bbespoke-chat-tree-dim) 14px);
+}
+/* Compact work rows' straight guide line would double up with the tree. */
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list] .group\/timeline-row + .grid > .overflow-hidden > div:has(> [data-timeline-row-list="bundle"]) {
+  margin-left: 0;
+  padding-left: 8px;
+  border-left: 0;
+}
+
+/* ── Unread marker (unreadMarker): a quiet "New" on the first unread row ────── */
+/* BB stacks a separator above the row: a 10px wide-tracked accent label and a rule
+   across the width. Where the row below has a label of its own, the separator is
+   clipped away (it stays in the a11y tree as role="separator") and the row's head
+   shows "New" after its label as a quiet note: 11.5px, muted, after the sidebar's
+   green unread dot. It sits inside the head, before the chevron that shows on
+   hover, and does not shrink, so a truncating label can't clip it. Only the row's
+   own head: rows inside an open group stay plain. Message rows keep BB's separator. */
+:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"]:has(+ [data-timeline-row-id] .group\/timeline-row) {
+  height: 0;
+  margin-bottom: -8px;
+  overflow: hidden;
+}
+:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"] + [data-timeline-row-id] .group\/timeline-row:not([data-timeline-row-list="bundle"] *) > :is(button, div.inline-flex)::after {
+  order: 1;
+  flex-shrink: 0;
+  margin-inline-start: 2px;
+  padding-inline-start: 9px;
+  background: radial-gradient(circle at 2.5px 50%, var(--success) 2.5px, transparent 3px) no-repeat;
+  content: "New";
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 20px;
+}
+:root:not([data-bbespoke-chat-off~="unread"]) [data-timeline-window-key^="divider:"] + [data-timeline-row-id] .group\/timeline-row:not([data-timeline-row-list="bundle"] *) > button > svg:last-child {
+  order: 2;
+}
+
+/* Spatial tooltips (spatial-tooltip.ts, mounted only while messageActions is on):
+   in rows of 3+ tooltip buttons the native bubble is hidden visually (its sr-only
+   text stays) and one shared bubble glides between siblings. */
+[data-bbespoke-chat-spatial-native] {
+  opacity: 0 !important;
+}
+.bbespoke-chat-spatial-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  box-sizing: border-box;
+  width: var(--w, auto);
+  max-width: 320px;
+  overflow: hidden;
+  border-radius: var(--bbespoke-chat-radius-chip);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(0.96);
+  transition:
+    opacity 120ms ease,
+    transform 180ms var(--bbespoke-chat-ease-out),
+    width 180ms var(--bbespoke-chat-ease-out);
+}
+.bbespoke-chat-spatial-tip[data-open] {
+  opacity: 1;
+  transform: translate3d(var(--x, 0), var(--y, 0), 0);
+}
+.bbespoke-chat-spatial-tip[data-snap] {
+  transition: none;
+}
+.bbespoke-chat-spatial-tip-measure {
+  width: max-content;
+  visibility: hidden;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-promptbox] [data-promptbox-submit-action]:not(:disabled):active,
+  [data-promptbox-action-row] button:not([data-promptbox-submit-action]):active,
+  [data-radix-popper-content-wrapper] > [role="dialog"]:has(> div > button > svg[data-icon="MessageSquarePlus"]) button:active,
+  section:is([data-testid="approval-banner"], [data-testid="user-question-banner"]) button.inline-flex.whitespace-nowrap:not(:disabled):active,
+  :is([data-timeline-row-list], [data-file-preview-scroll-container]) [data-markdown-preview] div:has(> pre.bb-code-highlight) > div:first-child button:active {
+    transform: none;
+  }
+  [data-timeline-row-list] .group\/timeline-row > button > span > span:has(> span > .animate-shine:first-child)::before,
+  .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child)::before,
+  div.mt-4:not([data-timeline-row-list] *) > * .group\/timeline-row > :is(button, div.inline-flex) > span:first-child:has(.animate-shine)::before {
+    animation: none !important;
+  }
+  section[data-testid="approval-banner"],
+  section[data-testid="user-question-banner"] {
+    animation-name: bbespoke-chat-fade-in;
+  }
+  .bbespoke-chat-spatial-tip,
+  .bbespoke-chat-spatial-tip[data-open] {
+    transform: translate3d(var(--x, 0), var(--y, 0), 0);
+    transition: opacity 120ms ease;
+  }
+}

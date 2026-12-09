@@ -1,0 +1,28 @@
+{
+  "$schema": "https://getbb.app/schemas/marketplace.schema.json",
+  "schemaVersion": 1,
+  "name": "aadesh-plugins",
+  "displayName": "Aadesh Plugins",
+  "description": "aade-sh's own bb plugins. Sources are pinned to tags in this repository.",
+  "plugins": [
+    {
+      "id": "bbespoke",
+      "displayName": "BBespoke",
+      "description": "Chat restyle, a calm T3-style sidebar and rail, local fonts, Vimium-style keys, and the Flexoki themes, in one plugin.",
+      "icon": "Palette",
+      "tags": ["appearance", "theme", "sidebar", "keys"],
+      "author": {
+        "name": "Aadesh",
+        "github": "aade-sh"
+      },
+      "source": {
+        "git": {
+          "url": "https://github.com/aade-sh/bb-plugins.git",
+          "subdir": "plugins/bbespoke",
+          "range": "^0.5.0",
+          "tagPrefix": "bbespoke/"
+        }
+      }
+    }
+  ]
+}

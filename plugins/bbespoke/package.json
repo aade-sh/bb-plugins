@@ -1,0 +1,68 @@
+{
+  "name": "bb-plugin-bbespoke",
+  "version": "0.5.0",
+  "type": "module",
+  "description": "A calmer bb UI in one plugin: the chat restyle, a calm T3-style sidebar and rail, local fonts, Vimium-style keys, and the Flexoki themes.",
+  "license": "MIT",
+  "author": "aade-sh",
+  "engines": {
+    "bb": ">=0.50.0",
+    "bbPluginSdk": ">=0.6.132"
+  },
+  "bb": {
+    "name": "BBespoke",
+    "description": "Chat restyle, a calm T3-style sidebar and rail, local fonts, Vimium-style keys, and the Flexoki themes, in one plugin.",
+    "branding": {
+      "icon": "Palette"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "themes": [
+      {
+        "id": "flexoki",
+        "name": "Flexoki",
+        "description": "Inky light and dark palettes from Flexoki by Steph Ango.",
+        "css": "./themes/flexoki.css",
+        "codeTheme": {
+          "dark": "./themes/flexoki-dark.json",
+          "light": "./themes/flexoki-light.json"
+        }
+      }
+    ]
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/sidebar-and-chat.png",
+      "./screenshots/settings-page.png",
+      "./screenshots/flexoki-dark.png"
+    ]
+  },
+  "keywords": [
+    "bb-plugin",
+    "ui",
+    "sidebar",
+    "chat",
+    "fonts",
+    "keyboard",
+    "theme"
+  ],
+  "scripts": {
+    "build": "bb plugin build",
+    "test": "node --experimental-strip-types --no-warnings --test src/*.test.ts src/chat/*.test.ts src/sidebar/*.test.ts src/keys/*.test.ts src/preview/*.test.ts src/dev/*.test.ts src/settings/*.test.ts src/monitor/*.test.ts",
+    "test:fonts": "vitest run src/fonts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "^0.6.132",
+    "@testing-library/react": "16.3.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "29.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "4.1.10"
+  }
+}

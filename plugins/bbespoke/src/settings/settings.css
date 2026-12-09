@@ -1,0 +1,421 @@
+/* The plugin's settings page (SettingsPage.tsx). */
+
+/* bb draws this plugin's settings as one flat list, next to the plugin's own
+   sections, in one wrapper that carries the plugin id. This page replaces that
+   list, so hide every part of the wrapper that does not hold the page. If bb
+   changes the wrapper, its list shows again under the page; nothing breaks. */
+[data-testid="plugin-detail-bbespoke"]:has([data-bbespoke-settings]) > :not(:has([data-bbespoke-settings])) {
+  display: none;
+}
+
+.bbespoke-set {
+  --bbespoke-set-line: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --bbespoke-set-line-2: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --bbespoke-set-fill: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --bbespoke-set-active: color-mix(in oklab, var(--foreground) 9%, var(--background));
+  --bbespoke-set-faint: color-mix(in oklab, var(--foreground) 38%, transparent);
+  color: var(--foreground);
+  font-size: 12.5px;
+}
+/* Weak resets (no specificity), so each control's own class wins. */
+:where(.bbespoke-set) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:where(.bbespoke-set) :is(button, input, textarea):focus-visible {
+  outline: 1.5px solid var(--ring, var(--foreground));
+  outline-offset: 1px;
+}
+.bbespoke-set-icon { width: 14px; height: 14px; flex: none; }
+.bbespoke-set-icon-sm { width: 11px; height: 11px; flex: none; }
+
+/* Tabs. */
+.bbespoke-set-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--bbespoke-set-line);
+  margin-bottom: 20px;
+}
+.bbespoke-set-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  margin-bottom: -1px;
+  color: var(--muted-foreground);
+  border-bottom: 1.5px solid transparent;
+}
+.bbespoke-set-tabs button:hover { color: var(--foreground); }
+.bbespoke-set-tabs button.is-on {
+  color: var(--foreground);
+  font-weight: 500;
+  border-bottom-color: var(--foreground);
+}
+
+/* Controls on the left, a sample on the right; one column when narrow. */
+.bbespoke-set-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+  align-items: flex-start;
+}
+.bbespoke-set-controls {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.bbespoke-set-sample {
+  flex: 0 0 auto;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bbespoke-set-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.bbespoke-set-label { font-size: 12px; color: var(--muted-foreground); }
+.bbespoke-set-note { font-size: 11.5px; line-height: 16px; color: var(--bbespoke-set-faint); }
+.bbespoke-set-value { font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* Segmented buttons. */
+.bbespoke-set-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--bbespoke-set-fill);
+}
+.bbespoke-set-seg button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.bbespoke-set-seg button.is-on {
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--bbespoke-set-line-2);
+}
+
+/* Picture tiles. */
+.bbespoke-set-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.bbespoke-set-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 64px;
+  height: 58px;
+  border-radius: 5px;
+  border: 1px solid var(--bbespoke-set-line);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.bbespoke-set-tile.is-wide { width: 104px; }
+.bbespoke-set-tile:hover { border-color: var(--bbespoke-set-line-2); }
+.bbespoke-set-tile.is-on {
+  border-color: color-mix(in oklab, var(--foreground) 55%, transparent);
+  background: var(--bbespoke-set-fill);
+  color: var(--foreground);
+}
+
+/* Switch. */
+.bbespoke-set-switch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 15px;
+  border-radius: 8px;
+  background: var(--bbespoke-set-line-2);
+}
+.bbespoke-set-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--background);
+  transition: left 0.15s;
+}
+.bbespoke-set-switch.is-on { background: var(--foreground); }
+.bbespoke-set-switch.is-on::after { left: 13px; }
+
+/* Fold. */
+.bbespoke-set-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.bbespoke-set-fold:hover { color: var(--foreground); }
+.bbespoke-set-fold svg { width: 12px; height: 12px; }
+.bbespoke-set-more {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 4px 0 0 16px;
+}
+
+/* Inputs. */
+.bbespoke-set-input {
+  height: 26px;
+  width: 220px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--bbespoke-set-line-2);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+}
+.bbespoke-set-input.is-short { width: 64px; }
+.bbespoke-set-input.is-mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; }
+textarea.bbespoke-set-input { width: 100%; height: auto; padding: 6px 8px; resize: vertical; }
+.bbespoke-set-slider { display: flex; align-items: center; gap: 10px; }
+.bbespoke-set-slider input { width: 180px; accent-color: var(--foreground); }
+
+/* Stepped slider (StepField): the label with the step in words, a thin track
+   filled up to the thumb, and short labels under some steps. At the last step
+   (Never) the fill fades, as nothing moves. */
+.bbespoke-set-step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; max-width: 300px; }
+.bbespoke-set-step-value { font-size: 12px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.bbespoke-set-steps { width: 100%; max-width: 300px; }
+.bbespoke-set-steps input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  --bbespoke-set-fill-color: var(--foreground);
+}
+.bbespoke-set-steps[data-end] input { --bbespoke-set-fill-color: var(--bbespoke-set-line-2); }
+.bbespoke-set-steps input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--bbespoke-set-fill-color) 0 var(--bbespoke-set-fill-to, 0%), var(--bbespoke-set-line-2) var(--bbespoke-set-fill-to, 0%) 100%);
+}
+.bbespoke-set-steps input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--background);
+  border: 1.5px solid var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.bbespoke-set-steps input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--bbespoke-set-line-2); }
+.bbespoke-set-steps input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--bbespoke-set-fill-color); }
+.bbespoke-set-steps input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--background); border: 1.5px solid var(--foreground); }
+.bbespoke-set-steps input:focus-visible { outline: none; }
+.bbespoke-set-steps input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in oklab, var(--foreground) 22%, transparent); }
+.bbespoke-set-ticks { position: relative; height: 14px; margin: 3px 7px 0; font-size: 11px; line-height: 14px; color: var(--bbespoke-set-faint); font-variant-numeric: tabular-nums; }
+.bbespoke-set-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.bbespoke-set-ticks span.is-first { transform: translateX(-4px); }
+.bbespoke-set-ticks span.is-last { transform: translateX(calc(-100% + 4px)); }
+.bbespoke-set-ticks span.is-on { color: var(--foreground); font-weight: 500; }
+
+/* Machines. */
+.bbespoke-set-machines { display: flex; flex-direction: column; gap: 4px; }
+.bbespoke-set-machine { display: flex; align-items: center; gap: 12px; height: 28px; }
+.bbespoke-set-machine > span:first-child { width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bbespoke-set-machine .bbespoke-set-seg button { min-width: 28px; padding: 0 6px; }
+
+/* Sidebar sample: three real cards, on the sidebar's colours. */
+.bbespoke-set-sidebar {
+  width: 280px;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--bbespoke-set-line);
+  background: var(--sidebar, var(--background));
+  color: var(--sidebar-foreground, var(--foreground));
+}
+
+/* Loader samples: chat/app.css draws them in ::before. */
+.bbespoke-set-loader { display: inline-flex; width: 14px; height: 14px; }
+.bbespoke-set-bb-loader { display: inline-flex; color: var(--muted-foreground); animation: bbespoke-set-pulse 1.2s ease-in-out infinite; }
+@keyframes bbespoke-set-pulse { 50% { opacity: 0.35; } }
+
+/* Corners and tool-row pictures. */
+.bbespoke-set-corner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 40px;
+  height: 22px;
+  padding: 3px;
+  border: 1px solid var(--bbespoke-set-line-2);
+  border-radius: 4px;
+}
+.bbespoke-set-corner i { display: block; width: 12px; height: 8px; border-radius: 2px; background: var(--foreground); }
+.bbespoke-set-corner[data-corners="soft"] { border-radius: 9px; }
+.bbespoke-set-corner[data-corners="soft"] i { border-radius: 99px; }
+.bbespoke-set-toolrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--foreground);
+}
+.bbespoke-set-toolrow[data-chips="outline"] { box-shadow: inset 0 0 0 1px var(--bbespoke-set-line-2); }
+.bbespoke-set-toolrow[data-chips="surface"] { background: var(--bbespoke-set-active); box-shadow: inset 0 0 0 1px var(--bbespoke-set-line); }
+
+/* Restyle parts. */
+.bbespoke-set-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 14px 40px;
+  padding: 4px 0 0 16px;
+}
+.bbespoke-set-part-group { display: flex; flex-direction: column; gap: 2px; }
+.bbespoke-set-part-group > .bbespoke-set-label { margin-bottom: 2px; font-size: 11.5px; }
+.bbespoke-set-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  text-align: left;
+}
+.bbespoke-set-box {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border-radius: 3px;
+  border: 1px solid var(--bbespoke-set-line-2);
+}
+.bbespoke-set-box.is-on { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+.bbespoke-set-box svg { width: 10px; height: 10px; }
+
+/* Chat sample. */
+.bbespoke-set-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 300px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--bbespoke-set-line);
+  background: color-mix(in oklab, var(--foreground) 2%, var(--background));
+  font-size: 12.5px;
+}
+.bbespoke-set-chat p { margin: 0; line-height: 1.5; }
+.bbespoke-set-bubble { align-self: flex-end; max-width: 80%; padding: 6px 10px; border-radius: 6px; }
+.bbespoke-set-bubble.is-filled { background: var(--bbespoke-set-active); }
+.bbespoke-set-chat[data-corners="soft"] .bbespoke-set-bubble { border-radius: 14px; }
+.bbespoke-set-working { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); }
+.bbespoke-set-chat code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; }
+.bbespoke-set-chat code.is-chip { padding: 0 4px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--bbespoke-set-line-2); }
+.bbespoke-set-caret { display: inline-block; width: 6px; height: 13px; margin-left: 3px; vertical-align: -2px; background: var(--foreground); animation: bbespoke-set-pulse 1s steps(1) infinite; }
+.bbespoke-set-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--bbespoke-set-line-2);
+  background: var(--background);
+  color: var(--bbespoke-set-faint);
+}
+.bbespoke-set-composer.is-raised { box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 8%, transparent); }
+.bbespoke-set-chat[data-corners="soft"] .bbespoke-set-composer { border-radius: 14px; }
+.bbespoke-set-send { width: 22px; height: 22px; border-radius: 4px; background: var(--foreground); }
+.bbespoke-set-chat[data-corners="soft"] .bbespoke-set-send { border-radius: 99px; }
+
+/* Keys. */
+.bbespoke-set-caps { display: flex; gap: 4px; }
+.bbespoke-set-cap {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  box-shadow: inset 0 0 0 1px var(--bbespoke-set-line-2), inset 0 -2px 0 var(--bbespoke-set-line);
+}
+.bbespoke-set-cap.is-off {
+  color: var(--bbespoke-set-faint);
+  text-decoration: line-through;
+  box-shadow: inset 0 0 0 1px var(--bbespoke-set-line);
+}
+.bbespoke-set-keys-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 300px;
+  padding: 18px 12px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--bbespoke-set-line);
+  background: color-mix(in oklab, var(--foreground) 2%, var(--background));
+}
+.bbespoke-set-fake-buttons { display: flex; flex-wrap: wrap; gap: 14px 10px; }
+.bbespoke-set-fake-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--bbespoke-set-line-2);
+  font-size: 12px;
+}
+.bbespoke-set-fake-hint { position: absolute; top: -9px; left: -6px; }
+
+/* Preview sample. */
+.bbespoke-set-page {
+  height: 110px;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--bbespoke-set-line-2);
+  background: color-mix(in oklab, var(--foreground) 2%, var(--background));
+}
+.bbespoke-set-page-column { display: flex; flex-direction: column; gap: 6px; }
+.bbespoke-set-page-column i { display: block; height: 3px; border-radius: 2px; background: var(--bbespoke-set-line-2); }
+.bbespoke-set-page-column i:first-child { height: 5px; background: color-mix(in oklab, var(--foreground) 30%, transparent); }
+
+/* Footer and errors. */
+.bbespoke-set-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bbespoke-set-line);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.bbespoke-set-footer .bbespoke-set-switch { margin-left: auto; }
+.bbespoke-set-error { margin: 16px 0 0; font-size: 12px; color: var(--destructive, #c0392b); }

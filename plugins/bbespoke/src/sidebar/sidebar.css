@@ -1,0 +1,188 @@
+/* Header search vs the list's own search row. The header registers itself in an
+   effect, after the list's first render, so the list could paint its fallback
+   search row for one frame. These rules follow the header's presence in the
+   same sidebar instead, from the first frame. */
+[data-sidebar="sidebar"]:has([data-bbespoke-header-search]) [data-bbespoke-list-search] {
+  display: none;
+}
+[data-sidebar="sidebar"]:has([data-bbespoke-header-search]) [data-bbespoke-list] {
+  padding-top: 4px;
+}
+
+/* Folder groups (ThreadList.tsx): a grey bracket holds each project folder's
+   cards. It starts level with the folder name, curls into it, and runs down the
+   group's left edge: one line per folder, no box. Top: the middle of the
+   heading row (6px padding + half its 20px line), less half the stroke. */
+[data-bbespoke-folder]::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 15px;
+  bottom: 6px;
+  width: 10px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 6px;
+  pointer-events: none;
+}
+
+/* Moving a folder (FolderDrag.tsx). The grip takes the place of the folder's
+   letters while the pointer is on the heading, or while the grip has keyboard
+   focus. */
+[data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]) > :first-child {
+  transition: opacity 150ms;
+}
+h2:hover > [data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]) > :first-child,
+[data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]:focus-visible) > :first-child {
+  opacity: 0;
+}
+[data-bbespoke-folder-grip] {
+  cursor: grab;
+}
+/* During a drag: the dragged folder folds to an empty dashed slot the size of
+   its heading, with no bracket; nothing in the list takes a text selection. */
+[data-bbespoke-dragging],
+[data-bbespoke-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+[data-bbespoke-folder-lifted]::before {
+  content: none;
+}
+[data-bbespoke-folder-lifted] > h2 {
+  visibility: hidden;
+}
+[data-bbespoke-folder-lifted]::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0 0;
+  border: 1px dashed color-mix(in oklab, var(--foreground) 22%, transparent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+/* The copy of the heading that follows the pointer, lifted off the list. */
+[data-bbespoke-folder-ghost] {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  padding-left: 10px;
+  border-radius: 5px;
+  background: var(--sidebar, var(--background));
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.22),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
+  pointer-events: none;
+}
+[data-bbespoke-folder-ghost] > h2 {
+  padding-bottom: 6px;
+}
+
+/* Agent-icon marks (row-parts.tsx AgentMark): the thread's state worn by its
+   agent icon. While it works, a glowing arc turns around the icon; a dashed
+   ring while queued; a 7px corner badge cut out of the card behind it
+   otherwise. The icon draws at 13px in its 14px slot and the rings reach
+   3.5px outside the slot, so 2.5px stay clear between icon and ring. The
+   slot keeps that reach as margin before it, so the text beside it stays
+   clear of the ring; the icon ends its line, and the card's padding holds
+   the ring's other side. Size and margin hang on data-bbespoke-agent, which every agent icon has
+   (data-bbespoke-mark is absent on idle threads), so icons line up in every state
+   and nothing moves when a thread starts or stops. */
+[data-bbespoke-agent] {
+  --bbespoke-mark-reach: 3.5px;
+  margin-inline-start: var(--bbespoke-mark-reach);
+}
+[data-bbespoke-agent] > :first-child {
+  scale: calc(13 / 14);
+}
+[data-bbespoke-mark] {
+  --bbespoke-mark-cutout: var(--sidebar, var(--background));
+}
+[aria-current="page"] [data-bbespoke-mark] {
+  --bbespoke-mark-cutout: var(--sidebar-accent, var(--background));
+}
+[data-bbespoke-mark]::after {
+  content: none;
+  position: absolute;
+  pointer-events: none;
+}
+[data-bbespoke-mark="queued"]::after {
+  content: "";
+  inset: calc(-1 * var(--bbespoke-mark-reach));
+  border-radius: 50%;
+  border: 1px dashed color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+}
+/* Working: an arc that fades from nothing at its tail to the accent at its
+   head, with a soft glow of the same colour. The glow is a drop shadow on the
+   turning box (AgentMark's ring child): a filter on the arc itself would come
+   before the arc's mask and be cut off by it. */
+[data-bbespoke-mark-ring] {
+  --bbespoke-mark-accent: var(--timeline-accent, var(--primary));
+  position: absolute;
+  inset: calc(-1 * var(--bbespoke-mark-reach));
+  border-radius: 50%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--bbespoke-mark-accent) 90%, transparent));
+  animation: bbespoke-mark-spin 1.1s linear infinite;
+}
+[data-bbespoke-mark-ring]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0deg 150deg, var(--bbespoke-mark-accent) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+[data-bbespoke-mark="attention"]::after,
+[data-bbespoke-mark="error"]::after,
+[data-bbespoke-mark="success"]::after,
+[data-bbespoke-mark="draft"]::after {
+  content: "";
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bbespoke-mark-cutout);
+}
+[data-bbespoke-mark="attention"]::after { background: var(--attention, var(--warning)); }
+[data-bbespoke-mark="error"]::after { background: var(--destructive-text, var(--destructive)); }
+[data-bbespoke-mark="success"]::after { background: var(--success); }
+[data-bbespoke-mark="draft"]::after { background: var(--muted-foreground); }
+@keyframes bbespoke-mark-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bbespoke-mark-ring] { animation: none; }
+}
+
+/* Monitoring (row-parts.tsx MonitorMark): the pulse line after the machine, in
+   the accent the working arc uses, so it reads as "still alive". */
+[data-bbespoke-monitor] {
+  color: var(--timeline-accent, var(--primary));
+}
+
+/* HoverTip.tsx: a tooltip drawn like bb's own (as the chat restyle draws it:
+   accent background, 12px text, 4px corners), shown at once on hover. */
+[data-bbespoke-tip] {
+  position: fixed;
+  z-index: 50;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: 6px 12px;
+  border-radius: var(--bbespoke-chat-radius-chip, 6px);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  animation: bbespoke-tip-in 120ms ease-out;
+}
+@keyframes bbespoke-tip-in {
+  from { opacity: 0; scale: 0.96; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bbespoke-tip] { animation: none; }
+}
