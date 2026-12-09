@@ -1,9 +1,10 @@
-// Sidebar settings: the text size of the thread list, machine icons, the folder
-// order, and when threads move to the Inactive section.
+// Sidebar settings: the text size of the thread list, machine icons, where the
+// counts sit, the folder order, and when threads move to the Inactive section.
 import type { SettingsDefinition } from "../settings/definition.ts";
 import { DEFAULT_TITLE_SIZE, TITLE_SIZES } from "./type-scale.ts";
 import { DEFAULT_INACTIVE_AFTER, INACTIVE_AFTER } from "./inactive-after.ts";
 import { DEFAULT_FOLDER_ORDER, FOLDER_ORDERS } from "./folder-order.ts";
+import { COUNTS_SIDES, DEFAULT_COUNTS_SIDE } from "./counts-side.ts";
 
 export const sidebarSettings = {
   titleSize: {
@@ -19,6 +20,14 @@ export const sidebarSettings = {
     description:
       "Show these machines as an icon instead of their name (the name stays in the tooltip). Pairs of machine name and icon, split by commas, e.g. macbook=laptop, studio=mac-mini, pi=raspberry-pi. Icons: laptop, mac-mini, raspberry-pi. Other machines keep a laptop and their name.",
     default: "",
+  },
+  countsSide: {
+    type: "select",
+    label: "Sidebar · Counts",
+    description:
+      "Where a card's PR and sub-session counts sit on its small line. left: after the machine icon; right: before the agent icon.",
+    options: [...COUNTS_SIDES],
+    default: DEFAULT_COUNTS_SIDE,
   },
   folderOrder: {
     type: "select",

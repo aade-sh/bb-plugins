@@ -27,6 +27,15 @@
   pointer-events: none;
 }
 
+/* Numbers on a card's small line (the PR and sub-session counts). Their box is
+   cut to the digits' height, so the line centres each icon on the digits, not
+   on the text line, whose centre sits below them. Only for text that never
+   truncates: a cut box would clip its letters. Browsers without text-box keep
+   the old look. */
+[data-bbespoke-meta-number] {
+  text-box: trim-both cap alphabetic;
+}
+
 /* Moving a folder (FolderDrag.tsx). The grip takes the place of the folder's
    letters while the pointer is on the heading, or while the grip has keyboard
    focus. */
@@ -177,6 +186,8 @@ h2:hover > [data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]) > :first
   font-size: 12px;
   line-height: 16px;
   overflow-wrap: break-word;
+  /* A line break in the text starts a new line, as in the PR count's list. */
+  white-space: pre-line;
   pointer-events: none;
   animation: bbespoke-tip-in 120ms ease-out;
 }

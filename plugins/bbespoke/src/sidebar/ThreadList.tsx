@@ -26,6 +26,8 @@ import { listMessage } from "./status-model.ts";
 import { typeScale } from "./type-scale.ts";
 import { parseMachineIcons } from "./machine-icons.ts";
 import { useMonitors } from "../monitor/use-monitors.ts";
+import { usePullRequestRows } from "../prs/use-session-prs.ts";
+import { parseCountsSide } from "./counts-side.ts";
 import { isActive } from "../monitor/model.ts";
 import { INACTIVE_CHOICE_ID, inactiveCutoffMs, splitInactive } from "./inactive-model.ts";
 import { InactiveSection } from "./InactiveSection.tsx";
@@ -53,7 +55,7 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
   const listRef = useRef<HTMLDivElement>(null);
   useSideInsets(listRef);
   const machineIconsText = typeof values.machineIcons === "string" ? values.machineIcons : undefined;
-  const context = useListContextValue(activeThreadId, onNavigate, threads, status, machineIconsText);
+  const context = useListContextValue(activeThreadId, onNavigate, threads, status, machineIconsText, values.countsSide);
   const keyOf = useStableOrder(threads);
   const sort = useMemo(
     () => folderSortOf({ folderOrder: values.folderOrder, folderCustomOrder: values.folderCustomOrder }),
@@ -277,6 +279,7 @@ export function useListContextValue(
   threads: Parameters<typeof useWorkingSince>[0],
   status: Parameters<typeof useWorkingSince>[1],
   machineIconsText: string | undefined,
+  countsSideValue: unknown,
 ): ListContextValue {
   const { providers } = useProviders();
   const now = useNow(AGE_REFRESH_MS);
@@ -284,8 +287,10 @@ export function useListContextValue(
   const providerById = useMemo(() => new Map<string, Provider>(providers.map((p) => [p.id, p])), [providers]);
   const machineIcons = useMemo(() => parseMachineIcons(machineIconsText), [machineIconsText]);
   const monitors = useMonitors();
+  const pullRequestRows = usePullRequestRows(threads);
+  const countsSide = parseCountsSide(countsSideValue);
   return useMemo(
-    () => ({ activeThreadId, now, workingSince, providerById, machineIcons, monitors, onNavigate }),
-    [activeThreadId, now, workingSince, providerById, machineIcons, monitors, onNavigate],
+    () => ({ activeThreadId, now, workingSince, providerById, machineIcons, monitors, pullRequestRows, countsSide, onNavigate }),
+    [activeThreadId, now, workingSince, providerById, machineIcons, monitors, pullRequestRows, countsSide, onNavigate],
   );
 }

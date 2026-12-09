@@ -5,6 +5,7 @@
 //   keys    — Vimium-style keyboard control
 //   preview — Markdown file-preview width and spacing
 //   dev     — scrambled page snapshots for the UI audit (off by default)
+//   prs     — every PR in a session's work, in a row above the chat box
 //   settings — the plugin's own settings page, one tab per part
 // Flexoki themes come from the manifest (package.json bb.themes), not from code.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
@@ -14,6 +15,7 @@ import { registerFonts } from "./src/fonts/register.tsx";
 import { registerKeys } from "./src/keys/register.tsx";
 import { registerPreview } from "./src/preview/register.tsx";
 import { registerDev } from "./src/dev/register.tsx";
+import { registerPrs } from "./src/prs/register.tsx";
 import { registerSettingsPage } from "./src/settings/register.tsx";
 
 export default definePluginApp((app) => {
@@ -23,5 +25,6 @@ export default definePluginApp((app) => {
   registerKeys(app);
   registerPreview(app);
   registerDev(app);
+  registerPrs(app);
   registerSettingsPage(app);
 });

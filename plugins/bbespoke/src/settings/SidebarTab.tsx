@@ -1,4 +1,5 @@
-// Sidebar tab: title size and machine icons. The sample is the first three
+// Sidebar tab: title size, machine icons, where the counts sit, the folder
+// order, and the Inactive delay. The sample is the first three
 // cards of your list (pinned first, then the newest), drawn by the sidebar's
 // own card code with the page's values.
 import { useCallback, useMemo, type CSSProperties } from "react";
@@ -7,6 +8,7 @@ import { buildRows } from "../sidebar/list-model.ts";
 import { TITLE_SIZES, parseTitleSize, typeScale } from "../sidebar/type-scale.ts";
 import { INACTIVE_AFTER, INACTIVE_TICKS, inactiveAfterLabel, type InactiveAfter } from "../sidebar/inactive-after.ts";
 import { FOLDER_ORDERS, parseFolderOrder, type FolderOrder } from "../sidebar/folder-order.ts";
+import { COUNTS_SIDES, parseCountsSide, type CountsSide } from "../sidebar/counts-side.ts";
 import { inactiveCutoffMs, parseInactiveAfter, splitInactive } from "../sidebar/inactive-model.ts";
 import { useMonitors } from "../monitor/use-monitors.ts";
 import { isActive } from "../monitor/model.ts";
@@ -21,6 +23,7 @@ import type { PluginSettings } from "./use-plugin-settings.ts";
 
 const SAMPLE_ROWS = 3;
 const FOLDER_ORDER_LABELS: Record<FolderOrder, string> = { az: "A to Z", newest: "Newest thread", custom: "Custom" };
+const COUNTS_SIDE_LABELS: Record<CountsSide, string> = { left: "Left", right: "Right" };
 const NAME = "name";
 type IconChoice = MachineIconName | typeof NAME;
 const ICON_NAMES = Object.keys(MACHINE_ICONS) as MachineIconName[];
@@ -39,8 +42,16 @@ export function SidebarTab({ settings }: { settings: PluginSettings }) {
   const titleSize = parseTitleSize(settings.values.titleSize);
   const rows = useMemo(() => machineRows(machinesText, threadMachines(threads)), [machinesText, threads]);
   const inactiveNote = useInactiveNote(threads, projects);
+  const countsSide = parseCountsSide(settings.values.countsSide);
   const sample = (
-    <SidebarSample threads={threads} projects={projects} status={status} titleSize={titleSize} machinesText={machinesText} />
+    <SidebarSample
+      threads={threads}
+      projects={projects}
+      status={status}
+      titleSize={titleSize}
+      machinesText={machinesText}
+      countsSide={countsSide}
+    />
   );
   const controls = (
     <>
@@ -54,6 +65,14 @@ export function SidebarTab({ settings }: { settings: PluginSettings }) {
       </Field>
       <Field label="Machines" note="Aa shows the machine's name instead of an icon.">
         <MachineList rows={rows} onChange={(key, icon) => settings.set("machineIcons", withMachineIcon(rows, key, icon))} />
+      </Field>
+      <Field label="Counts" note="Where the PR and sub-session counts sit on a card's small line.">
+        <Segmented
+          label="Counts"
+          value={countsSide}
+          choices={COUNTS_SIDES.map((side) => ({ value: side, label: COUNTS_SIDE_LABELS[side] }))}
+          onChange={(side) => settings.set("countsSide", side)}
+        />
       </Field>
       <Field label="Folder order" note="To set Custom, drag a folder by its grip in the sidebar. Inside a folder, a thread moves up only when it finishes or needs you.">
         <Segmented
@@ -129,14 +148,16 @@ function SidebarSample({
   status,
   titleSize,
   machinesText,
+  countsSide,
 }: {
   threads: ReturnType<typeof useSidebarThreads>["threads"];
   projects: ReturnType<typeof useSidebarThreads>["projects"];
   status: ReturnType<typeof useSidebarThreads>["status"];
   titleSize: string;
   machinesText: string;
+  countsSide: CountsSide;
 }) {
-  const context = useListContextValue(null, noop, threads, status, machinesText);
+  const context = useListContextValue(null, noop, threads, status, machinesText, countsSide);
   const rows = useMemo(() => buildRows(threads, projects, "").slice(0, SAMPLE_ROWS), [threads, projects]);
   if (rows.length === 0) return <span className="bbespoke-set-note">Your newest threads show here.</span>;
   return (

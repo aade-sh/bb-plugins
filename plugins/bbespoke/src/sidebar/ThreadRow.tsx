@@ -2,13 +2,16 @@
 // it as one-line rows while it is open. Three lines under Pinned:
 //   [CA] campfire                               11m
 //   Product cost visibility
-//   ▭                                     ⑂ 5 ▴  ✳
+//   ▭  ⎇ 2 ↳ 5 ▴                                 ✳
 // and two in a project folder, whose heading already names the project:
 //   Product cost visibility                      11m
-//   ▭                                     ⑂ 5 ▴  ✳
+//   ▭  ⎇ 2 ↳ 5 ▴                                 ✳
+// The "Counts" setting can move ⎇ 2 ↳ 5 ▴ to the right, before ✳.
 //      │ P2 ClickHouse on dev           ▭  1d  ✳
 // (▭: the machine's icon from the Machine icons setting; others show 💻 Name.
-//  A pulse line follows it while the thread is monitoring: see MonitorMark.)
+//  A pulse line follows it while the thread is monitoring: see MonitorMark.
+//  Then the counts, 12px after: ⎇ 2, the open and draft PRs in the thread's
+//  work (src/prs/PrCount), and ↳ 5, its sub-sessions, 6px apart.)
 // Two text sizes only: the title, and everything else 2px smaller.
 import type { KeyboardEvent, MouseEvent } from "react";
 import {
@@ -33,6 +36,7 @@ import {
   type Provider,
 } from "./row-parts.tsx";
 import { cx } from "./hooks.ts";
+import { PrCount } from "../prs/PrCount.tsx";
 
 export interface ThreadRowProps {
   row: ListRow;
@@ -106,7 +110,7 @@ export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChi
 
 function TopLine({ row, status }: { row: ListRow; status: PluginThreadStatus }) {
   return (
-    <div className={META_LINE}>
+    <div className={cx(META_LINE, "gap-1.5")}>
       <ProjectMark name={row.projectName} />
       <span className="min-w-0 truncate">{row.projectName ?? "No project"}</span>
       <span className="flex-1" />
@@ -128,16 +132,18 @@ function BottomLine({
   expanded: boolean;
   onToggleChildren: () => void;
 }) {
+  const { countsSide } = useListContext();
+  const counts = <Counts row={row} expanded={expanded} onToggleChildren={onToggleChildren} />;
   return (
-    <div className={META_LINE}>
-      {/* No row metadata (bb's slot, today only the pull request number): the PR
-          stays in the thread's Info panel, and the card stays calm. */}
+    // 8px between the icons and icon sets of this line.
+    <div className={cx(META_LINE, "gap-2")}>
+      {/* No row metadata (bb's slot, today only the pull request number):
+          PrCount counts the PRs of the thread and its sub-sessions instead. */}
       <MachineMark thread={row.thread} />
       <MonitorMark thread={row.thread} />
+      {countsSide === "left" ? counts : null}
       <span className="flex-1" />
-      {row.descendants.length > 0 ? (
-        <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} />
-      ) : null}
+      {countsSide === "right" ? counts : null}
       <AgentIcon thread={row.thread} status={status} provider={provider} />
     </div>
   );
@@ -148,8 +154,38 @@ function BottomLine({
  * the click from also opening the thread. A span with a button role, because a
  * real <button> may not sit inside an <a>.
  */
-/** "⑂ 3 ▾": shows or hides a thread's sub-sessions; the Inactive section's rows use it too. */
-export function ChildToggle({ count, expanded, onToggle }: { count: number; expanded: boolean; onToggle: () => void }) {
+/**
+ * The PR count and the sub-session count, 6px apart. On the left they start
+ * 12px after the machine: the line's 8px gap plus 4px.
+ */
+function Counts({ row, expanded, onToggleChildren }: { row: ListRow; expanded: boolean; onToggleChildren: () => void }) {
+  const { pullRequestRows, countsSide } = useListContext();
+  return (
+    <span className={cx("flex shrink-0 items-center gap-1.5", countsSide === "left" && "not-first:ml-1")}>
+      <PrCount thread={row.thread} descendants={row.descendants.map((entry) => entry.thread)} rows={pullRequestRows} />
+      {row.descendants.length > 0 ? (
+        <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} flush />
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * "↳ 3 ▾": shows or hides a thread's sub-sessions; the Inactive section's rows
+ * use it too. Its hover box never adds height (-my-0.5); with `flush` it adds
+ * no width either, so the gaps around it in a card's line are the ones set.
+ */
+export function ChildToggle({
+  count,
+  expanded,
+  onToggle,
+  flush = false,
+}: {
+  count: number;
+  expanded: boolean;
+  onToggle: () => void;
+  flush?: boolean;
+}) {
   const label = `${expanded ? "Hide" : "Show"} ${count} sub-session${count === 1 ? "" : "s"}`;
   const activate = (event: MouseEvent | KeyboardEvent) => {
     event.preventDefault();
@@ -168,10 +204,13 @@ export function ChildToggle({ count, expanded, onToggle }: { count: number; expa
       title={label}
       onClick={activate}
       onKeyDown={onKeyDown}
-      className="-my-0.5 flex shrink-0 cursor-pointer items-center gap-0.5 rounded-[4px] px-1 py-0.5 tabular-nums outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-sidebar-ring"
+      className={cx(
+        "-my-0.5 flex shrink-0 cursor-pointer items-center gap-0.5 rounded-[4px] px-1 py-0.5 tabular-nums outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-sidebar-ring",
+        flush && "-mx-1",
+      )}
     >
-      <LucideIcon name="list-tree" className="size-3.5" />
-      {count}
+      <LucideIcon name="corner-down-right" className="size-3.5" />
+      <span data-bbespoke-meta-number="">{count}</span>
       <LucideIcon name={expanded ? "chevron-up" : "chevron-down"} className="size-3" />
     </span>
   );

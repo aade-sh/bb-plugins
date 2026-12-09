@@ -49,7 +49,7 @@
   ],
   "scripts": {
     "build": "bb plugin build",
-    "test": "node --experimental-strip-types --no-warnings --test src/*.test.ts src/chat/*.test.ts src/sidebar/*.test.ts src/keys/*.test.ts src/preview/*.test.ts src/dev/*.test.ts src/settings/*.test.ts src/monitor/*.test.ts",
+    "test": "node --experimental-strip-types --no-warnings --test src/*.test.ts src/chat/*.test.ts src/sidebar/*.test.ts src/keys/*.test.ts src/preview/*.test.ts src/dev/*.test.ts src/settings/*.test.ts src/monitor/*.test.ts src/prs/*.test.ts",
     "test:fonts": "vitest run src/fonts",
     "typecheck": "tsc --noEmit"
   },

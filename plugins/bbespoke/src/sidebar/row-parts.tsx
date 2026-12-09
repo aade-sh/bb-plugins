@@ -15,6 +15,8 @@ import { HoverTip } from "./HoverTip.tsx";
 import { monogram } from "./monogram.ts";
 import type { MachineIconName } from "./machine-icons.ts";
 import { isActive, monitorTitle, type Monitor } from "../monitor/model.ts";
+import type { PullRequestRow } from "../prs/pr-contract.ts";
+import { DEFAULT_COUNTS_SIDE, type CountsSide } from "./counts-side.ts";
 import { rowStatusTitle, rowStatusView, rowTime } from "./status-model.ts";
 import { workingStart, type WorkingSince } from "./working-since.ts";
 
@@ -30,6 +32,10 @@ export interface ListContextValue {
   machineIcons: ReadonlyMap<string, MachineIconName>;
   /** Monitoring marks by thread id (src/monitor). */
   monitors: ReadonlyMap<string, Monitor>;
+  /** bb's PR plugin rows by environment id, for the cards' PR counts (src/prs). */
+  pullRequestRows: Readonly<Record<string, PullRequestRow>> | undefined;
+  /** The "Counts" setting: where a card's counts sit on its small line. */
+  countsSide: CountsSide;
   onNavigate: () => void;
 }
 
@@ -40,6 +46,8 @@ export const ListContext = createContext<ListContextValue>({
   providerById: new Map(),
   machineIcons: new Map(),
   monitors: new Map(),
+  pullRequestRows: undefined,
+  countsSide: DEFAULT_COUNTS_SIDE,
   onNavigate: () => {},
 });
 
@@ -130,8 +138,13 @@ export function AgentMark({
   );
 }
 
-/** A card's small grey line: machine, sub-session count, agent. */
-export const META_LINE = "flex min-w-0 items-center gap-1.5 text-[length:var(--bbespoke-meta)] leading-4 text-muted-foreground";
+/**
+ * A card's small grey lines: project and time on top, machine, counts and
+ * agent below. Each line sets its own gap. At least 16px high, so a line keeps
+ * its height when its numbers are cut to the digits' height
+ * (data-bbespoke-meta-number in sidebar.css).
+ */
+export const META_LINE = "flex min-h-4 min-w-0 items-center text-[length:var(--bbespoke-meta)] leading-4 text-muted-foreground";
 
 /**
  * The machine the thread runs on (else its environment). A machine the
@@ -146,13 +159,13 @@ export function MachineMark({ thread }: { thread: PluginSidebarThread }) {
   if (icon) {
     return (
       <HoverTip text={place} role="img" className="inline-flex shrink-0">
-        <MachineIcon name={icon} className="size-3.5 opacity-70" />
+        <MachineIcon name={icon} className="size-3.5" />
       </HoverTip>
     );
   }
   return (
     <>
-      <LucideIcon name="laptop" className="size-3.5 shrink-0 opacity-70" />
+      <LucideIcon name="laptop" className="size-3.5 shrink-0" />
       <span className="min-w-0 max-w-28 truncate">{place}</span>
     </>
   );
