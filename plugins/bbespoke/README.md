@@ -29,7 +29,7 @@ it.
 
 ## Settings
 
-![The BBespoke settings page on the Sidebar tab: title size, machine icons, folder order and when threads move to Inactive, with a live sample of the cards](screenshots/settings-page.png)
+![The BBespoke settings page on the Sidebar tab: title size, machine icons, folder order and the Move to Inactive slider, with a live sample of the cards](screenshots/settings-page.png)
 
 The plugin has its own page: Settings → Plugins → BBespoke, or the brush
 button at the bottom of the rail. It has a tab for Sidebar, Chat, Fonts, Keys,
