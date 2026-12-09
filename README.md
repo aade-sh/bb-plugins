@@ -5,6 +5,10 @@ the chat restyle, a calm T3-style sidebar and rail, local fonts, Vimium-style
 keys, Markdown preview layout, and the Flexoki themes. See
 `plugins/bbespoke/README.md`.
 
+![BBespoke in bb: the sidebar with project folders, a pinned thread, a working thread and a monitoring mark, next to the restyled chat](plugins/bbespoke/screenshots/sidebar-and-chat.png)
+
+![The same view in Flexoki dark, with the drag grip on a folder heading](plugins/bbespoke/screenshots/flexoki-dark.png)
+
 ## Layout
 
 ```
