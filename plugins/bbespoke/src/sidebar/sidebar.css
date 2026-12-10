@@ -9,22 +9,24 @@
   padding-top: 4px;
 }
 
-/* Folder groups (ThreadList.tsx): a grey bracket holds each project folder's
-   cards. It starts level with the folder name, curls into it, and runs down the
-   group's left edge: one line per folder, no box. Top: the middle of the
-   heading row (6px padding + half its 20px line), less half the stroke. */
-[data-bbespoke-folder]::before {
+/* The count and grip sit over the line, so the folder name stays in place. */
+[data-bbespoke-folder-divider] {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+[data-bbespoke-folder-divider]::before {
   content: "";
-  position: absolute;
-  left: 1px;
-  top: 15px;
-  bottom: 6px;
-  width: 10px;
-  border: 1.5px solid color-mix(in oklab, var(--foreground) 22%, transparent);
-  border-right: 0;
-  border-bottom: 0;
-  border-top-left-radius: 6px;
-  pointer-events: none;
+  grid-area: 1 / 1;
+  border-block-start: 1px solid var(--sidebar-border);
+}
+[data-bbespoke-folder-actions] {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+[data-bbespoke-folder-heading]:hover [data-bbespoke-folder-actions],
+[data-bbespoke-folder-actions]:focus-within {
+  background: var(--sidebar);
 }
 
 /* Numbers on a card's small line (the PR and sub-session counts). Their box is
@@ -37,27 +39,17 @@
 }
 
 /* Moving a folder (FolderDrag.tsx). The grip takes the place of the folder's
-   letters while the pointer is on the heading, or while the grip has keyboard
-   focus. */
-[data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]) > :first-child {
-  transition: opacity 150ms;
-}
-h2:hover > [data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]) > :first-child,
-[data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]:focus-visible) > :first-child {
-  opacity: 0;
-}
+   divider at its right end while the pointer is on the heading or while the
+   grip has keyboard focus. */
 [data-bbespoke-folder-grip] {
   cursor: grab;
 }
 /* During a drag: the dragged folder folds to an empty dashed slot the size of
-   its heading, with no bracket; nothing in the list takes a text selection. */
+   its heading. Nothing in the list takes a text selection. */
 [data-bbespoke-dragging],
 [data-bbespoke-dragging] * {
   cursor: grabbing !important;
   user-select: none;
-}
-[data-bbespoke-folder-lifted]::before {
-  content: none;
 }
 [data-bbespoke-folder-lifted] > h2 {
   visibility: hidden;
@@ -76,7 +68,6 @@ h2:hover > [data-bbespoke-folder-mark]:has([data-bbespoke-folder-grip]) > :first
   left: 0;
   top: 0;
   z-index: 60;
-  padding-left: 10px;
   border-radius: 5px;
   background: var(--sidebar, var(--background));
   box-shadow:

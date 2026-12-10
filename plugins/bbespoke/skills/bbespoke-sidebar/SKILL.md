@@ -78,7 +78,7 @@ Pinned threads first in their manual pin order, under a "Pinned" heading
 Folders follow the `folderOrder` setting: `az` (default; by name, so folders
 never move on their own), `newest` (the folder where a thread was last started
 first), or `custom` (the order you dragged them into). To drag a folder, point
-at its heading: a grip takes the place of its letters. While you drag, the
+at its heading. A grip shows at the right end. While you drag, the
 folder folds to its heading and the others slide out of the way. A drop saves
 the order in `folderCustomOrder` (project IDs split by commas) and sets
 `folderOrder` to `custom`; ArrowUp and ArrowDown on a focused grip move a folder
@@ -86,12 +86,10 @@ one place. In `custom`, a project that is not in the order yet goes to the top.
 The grip is off while a search is on. Inside a folder, a thread's place is
 its last finish or call for you, not its last update: agent updates, reads, and
 renames do not move it, and a working thread keeps its place until it is done.
-Each folder has a heading (project mark, name at the title size, and a count
-that shows on hover) and a
-grey bracket that curls into the name and runs down its cards. Cards in a
-folder leave out the project line, so their time sits beside the title;
-pinned cards keep it. Archived
-and hidden threads are left out. A child thread sits under its parent unless the
+Each folder heading shows the project mark, its name, and a thin line to the right.
+The count shows when you point at the heading. Cards in a folder leave out
+the project line. Archived and hidden threads are left out.
+A child thread sits under its parent unless the
 parent is archived or hidden, then it gets its own card. The search field filters by
 title, project, branch, and machine name; Escape clears it.
 

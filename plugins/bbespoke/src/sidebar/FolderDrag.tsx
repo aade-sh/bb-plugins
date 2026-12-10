@@ -1,5 +1,5 @@
-// Moving a folder by its grip. The grip takes the place of the folder's letters
-// while the pointer is on its heading. During a drag the folder folds to its
+// Moving a folder by its grip. The grip shows at the right end of the heading
+// while the pointer is on it. During a drag the folder folds to its
 // heading, a copy of the heading follows the pointer, and the other folders
 // slide out of the way; the drop saves the new custom order. ArrowUp and
 // ArrowDown on a focused grip move the folder one place. folder-drag.ts has
@@ -239,14 +239,14 @@ function slide(element: HTMLElement, fromTop: number | undefined) {
   });
 }
 
-/** The grip button, over the folder's letters in the heading. */
+/** The grip button at the right end of the folder heading. */
 export function FolderGrip({ name, handlers }: { name: string; handlers: GripHandlers }) {
   return (
     <button
       type="button"
       data-bbespoke-folder-grip=""
       aria-label={`Move ${name}. Drag, or press the up and down arrow keys.`}
-      className="absolute inset-0 inline-flex touch-none items-center justify-center rounded-[4px] text-muted-foreground opacity-0 outline-none transition-opacity duration-150 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-sidebar-ring group-hover/heading:opacity-100"
+      className="inline-flex size-4 touch-none items-center justify-center rounded-[4px] text-muted-foreground opacity-0 outline-none transition-opacity duration-150 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-sidebar-ring group-hover/heading:opacity-100"
       {...handlers}
     >
       <LucideIcon name="grip-vertical" className="size-3" />

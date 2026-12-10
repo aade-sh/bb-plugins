@@ -1,8 +1,8 @@
 // The sidebar's scroll area: one card per thread, with sub-sessions under
 // cards that are open. Pinned threads lead under a "Pinned" heading (the pin
 // lives in the heading, not the cards); the rest are grouped by project
-// folder, each held by a grey bracket (sidebar.css), and their cards leave out
-// the project line the folder heading already shows. Folders follow the
+// folder, each with a name and a thin line to its right. Their cards leave out
+// the project name the folder heading already shows. Folders follow the
 // "Folder order" setting, and a thread moves up in its folder only when it
 // finishes or needs you (order-model.ts). Threads that sat unchanged
 // past the "Move to Inactive after" setting go to the closed Inactive section
@@ -231,7 +231,7 @@ function ThreadGroup({ group, activeThreadId, choices, onToggle, lifted, grip }:
       data-bbespoke-folder-id={group.folderId}
       data-bbespoke-folder-lifted={lifted ? "" : undefined}
       aria-label={name}
-      className="relative mt-3 flex flex-col pl-2.5 first:mt-1"
+      className="relative mt-3 flex flex-col first:mt-1"
     >
       <FolderHeading
         name={group.projectName}
@@ -254,20 +254,18 @@ function PinnedHeading({ count }: { count: number }) {
   );
 }
 
-/**
- * A folder's heading: its mark and name at the title size, where the bracket
- * curls in. With a grip, the grip shows over the mark while the pointer is on
- * the heading.
- */
+/** The folder name and divider. The count and grip show at the end of the divider. */
 function FolderHeading({ name, count, grip }: { name: string | null; count: number; grip?: ReactNode }) {
   return (
-    <h2 className="group/heading m-0 flex items-center gap-1.5 px-2.5 pb-0.5 pt-1.5 text-[length:var(--bbespoke-title)] font-semibold leading-5 text-foreground">
-      <span data-bbespoke-folder-mark="" className="relative inline-flex shrink-0">
-        <ProjectMark name={name} />
-        {grip}
-      </span>
+    <h2 data-bbespoke-folder-heading="" className="group/heading m-0 flex items-center gap-1.5 px-2.5 pb-0.5 pt-1.5 text-[length:var(--bbespoke-meta)] font-medium leading-4 text-muted-foreground">
+      <ProjectMark name={name} />
       <span className="min-w-0 truncate">{name ?? "No project"}</span>
-      <GroupCount count={count} />
+      <span data-bbespoke-folder-divider="">
+        <span data-bbespoke-folder-actions="" className="flex items-center gap-1.5 pl-1.5">
+          <GroupCount count={count} />
+          {grip}
+        </span>
+      </span>
     </h2>
   );
 }
