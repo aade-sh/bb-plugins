@@ -39,7 +39,7 @@ export const chatSettings = {
   streamingCaret: {
     type: "boolean",
     label: "Chat · Streaming caret",
-    description: "A caret at the end of the reply while a run is live.",
+    description: "A caret at the end of the reply while its text streams.",
     default: true,
   },
   bottomAnchor: {

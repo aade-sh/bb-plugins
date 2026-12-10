@@ -19,6 +19,7 @@ import { mountWhenMotionAllowed } from "./motion.ts";
 import { mountComposerMotion } from "./composer-motion.ts";
 import { mountSendMotion } from "./send-motion.ts";
 import { mountThreadGlide } from "./thread-glide.ts";
+import { StreamingCaret } from "./streaming-caret.ts";
 
 function ChatStyles() {
   const { values, isLoading } = useSettings();
@@ -69,4 +70,5 @@ function ChatStyles() {
 
 export function registerChat(app: PluginApp) {
   app.slots.experimental_appOverlay({ id: "chat-styles", component: ChatStyles });
+  app.slots.experimental_threadHeaderRow({ id: "streaming-caret", component: StreamingCaret });
 }

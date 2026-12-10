@@ -444,12 +444,12 @@
   transition: opacity 180ms var(--bbespoke-chat-ease-out) 500ms;
 }
 :root:not([data-bbespoke-chat-off~="gaps"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] .animate-shine) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child),
-:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
+:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
   opacity: 0;
   transition-delay: 0ms;
 }
 :root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] .animate-shine) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child),
-:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child) {
+:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child) {
   height: 0 !important;
 }
 
@@ -920,22 +920,21 @@
   }
 }
 
-/* ── Streaming caret (streamingCaret): trails the reply while the run is live ── */
+/* ── Streaming caret (streamingCaret): follows the last Markdown block ────── */
 :root:not([data-bbespoke-chat-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
-  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id]) [data-markdown-preview]
-  > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
-:root:not([data-bbespoke-chat-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
-  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*=":assistant:"]:nth-last-child(1 of [data-timeline-row-id]) [data-markdown-preview]
-  > :is(ul, ol):last-child > li:last-child::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 12px;
-  margin-left: 3px;
-  border-radius: 1px;
-  background-color: var(--bbespoke-chat-ink);
-  transform: translateY(1px);
-  /* No fade-in: the caret is recreated on every streamed chunk, so a fade would blink. */
+  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])
+  [data-message-column] > [data-sidebar-swipe-selectable] > [data-markdown-preview]:nth-last-child(1 of [data-markdown-preview]) {
+  & > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
+  & > :is(ul, ol):last-child > li:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 12px;
+    margin-left: 3px;
+    border-radius: 1px;
+    background-color: var(--bbespoke-chat-ink);
+    transform: translateY(1px);
+  }
 }
 
 /* ── Approval cards (approvalCard): permission requests and agent questions ──── */
