@@ -10,7 +10,7 @@ has a setting (the Chat tab of the plugin's settings page, Settings → Plugins 
 BBespoke, or `bb plugin config bbespoke`): `loader` (drive | dots | orbit |
 coins | bb), `toolChips` (plain, the default | outline | surface), `corners`
 (square, the default: 4px corners everywhere, pills included | soft), and
-on/off switches `shimmer`, `workRows`, `streamingCaret`, `bottomAnchor`, `noJumps`, `approvalCard`,
+on/off switches `shimmer`, `workRows`, `bottomAnchor`, `noJumps`, `approvalCard`,
 `promptBar`, `userBubbles`, `codeChips`, `selectionPill`, `messageActions`,
 `unreadMarker`, `mergedBanners`, `treeLines`,
 `sideChatWidth`, `appChrome`, `threadPanel`, `lucideIcons`. Disable or remove it
@@ -34,10 +34,9 @@ of them is 4px.
   jumping, up or down. bb's Working and Thinking lines are rows of the list, 8px
   under the last row; Thinking under an open group is the group's next row, in
   its tree. They glide with the rows.
-- Working only between steps (`workingInGaps`): Working shows only when nothing
-  else shows progress. While a row is live or the reply comes in under the
-  streaming caret, it goes away and the next row or the reply takes its place;
-  it fades back in 500ms after. Thinking always stays.
+- Working only between steps (`workingInGaps`): In both chats, Working shows only
+  when nothing else shows progress. While a work row is live or reply text
+  streams, Working goes away. It fades back in after 500ms. Thinking stays.
 - Side chat messages and the composer use the main chat's 760px width limit.
 - Assistant replies: inline code as hairline chips, code blocks as hairline cards.
 - Work rows ("Worked for…", "Explored…", commands, reasoning, answers): compact
@@ -47,8 +46,6 @@ of them is 4px.
 - Loading & thinking: pending labels ("Thinking…", "Running", "Waiting for
   permission") use BeautifulUI's 1.4s shimmer, and their icon becomes a 3×3
   pixel-grid loader (static under reduced motion).
-- Streaming text: a caret trails the reply while a run is live and the reply is
-  the latest row.
 - Tool rows: plain by default (no fill or border), or hairline/filled chips; details open with a
   300ms ease-out.
 - Approval card: permission and question banners are raised 10px cards that

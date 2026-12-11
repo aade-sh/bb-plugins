@@ -138,7 +138,6 @@ function ChatSample({
       <ToolRow chips={chips} name="Read app.css" />
       <p>
         The page lists <code className={cx(on("codeChips") && "is-chip")}>32</code> settings in one column.
-        {on("streamingCaret") ? <span className="bbespoke-set-caret" /> : null}
       </p>
       <div className={cx("bbespoke-set-composer", on("promptBar") && "is-raised")}>
         Ask for follow-up changes

@@ -3,7 +3,7 @@
 // focus, Escape and the screen-reader text; we mirror its open state, hide the
 // native bubble visually, and draw a single shared one.
 
-const SCOPE = "#thread-detail-timeline-panel, [data-app-composer]";
+const SCOPE = "[data-thread-window], [data-app-composer]";
 const OPEN = '[data-state="delayed-open"], [data-state="instant-open"]';
 const GAP = 4; // Radix sideOffset in BB
 const EDGE = 8;

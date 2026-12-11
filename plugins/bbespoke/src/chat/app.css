@@ -5,7 +5,7 @@
    Each feature is switchable in the plugin settings. register.tsx mirrors them onto
    <html> (the tokens come from TOGGLES in settings.ts):
      data-bbespoke-chat-off     space-separated features turned off: side-chat-width prompt
-                      bubbles code actions rows shimmer caret approval selection
+                      bubbles code actions rows shimmer approval selection
                       unread banners minimize tree icons panel chrome
      data-bbespoke-chat-loader  drive | dots | orbit | coins | bb
      data-bbespoke-chat-chips   surface | outline | plain
@@ -86,9 +86,25 @@
 @keyframes bbespoke-chat-shimmer-text { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
 /* ── Side chat width (sideChatWidth) ───────────────────────────────────────── */
-/* BB centers both columns already. Give them the main chat's width limit. */
-:root:not([data-bbespoke-chat-off~="side-chat-width"]) [data-bb-plugin="side-chat"] [data-thread-window] .mx-auto.w-full.max-w-none {
+/* The timeline and composer use the same column in every thread window. */
+:root:not([data-bbespoke-chat-off~="side-chat-width"]) [data-thread-window] :is([data-page-scroll-viewport] > div > .mx-auto.w-full, [data-scroll-footer] :has(> [data-app-composer])) {
+  margin-inline: auto;
   max-width: 760px;
+}
+/* BB's side chat sets its padding with important utilities. */
+@layer utilities {
+  :root:not([data-bbespoke-chat-off~="side-chat-width"]) [data-thread-window] [data-page-scroll-viewport] > div > .mx-auto.w-full {
+    padding-inline: calc(var(--spacing, 0.25rem) * 4) !important;
+    padding-bottom: calc(var(--spacing, 0.25rem) * 4) !important;
+  }
+}
+:root:not([data-bbespoke-chat-off~="side-chat-width"]) [data-thread-window] [data-scroll-footer] :has(> [data-app-composer]) {
+  padding-block: 0 max(0px, calc(1rem - var(--bb-content-bottom-inset, 0px)));
+}
+
+/* Match the chat surface, including the fade above the composer. */
+:root:not([data-bbespoke-chat-off~="chrome"]) [data-thread-window] :is([data-page-scroll-viewport].bg-sidebar, [data-scroll-footer] > .bg-sidebar) {
+  --sidebar: var(--background);
 }
 
 /* The "Replying to" note and its quote at the top of a side chat: the note at
@@ -436,7 +452,7 @@
 
 /* Working only between steps: bb keeps its Working label on for the whole run,
    also while a row above it already shows live progress (a command or a context
-   compaction), and while the reply comes in under the streaming caret. Then the
+   compaction), and while the reply text streams. Then the
    label goes away, and with No jumps its row too, so the next row or the reply
    takes its place. The label fades back in 500ms after that, so quick steps do not
    make it blink. Thinking is another label and always stays. */
@@ -444,12 +460,12 @@
   transition: opacity 180ms var(--bbespoke-chat-ease-out) 500ms;
 }
 :root:not([data-bbespoke-chat-off~="gaps"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] .animate-shine) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child),
-:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
+:root:not([data-bbespoke-chat-off~="gaps"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child .mt-4.min-h-7.text-sm:has(> .animate-shine:only-child) {
   opacity: 0;
   transition-delay: 0ms;
 }
 :root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] .animate-shine) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child),
-:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="caret"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child) {
+:root:not([data-bbespoke-chat-off~="gaps"]):not([data-bbespoke-chat-off~="flow"]) [data-page-scroll-viewport] :has(> div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])) > div[style*="opacity"]:last-child:has(> div > .mt-4.min-h-7.text-sm > .animate-shine:only-child) {
   height: 0 !important;
 }
 
@@ -906,7 +922,7 @@
    gradient on that mask paints a gray pill instead of a band through the
    glyphs, so drop the mask and clip BeautifulUI's band to the text. */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-bbespoke-chat-off~="shimmer"]) #thread-detail-timeline-panel .animate-shine {
+  :root:not([data-bbespoke-chat-off~="shimmer"]) [data-thread-window] .animate-shine {
     -webkit-mask-image: none;
     mask-image: none;
     will-change: auto;
@@ -917,23 +933,6 @@
     -webkit-text-fill-color: transparent;
     color: transparent;
     animation: bbespoke-chat-shimmer-text 1.4s linear infinite;
-  }
-}
-
-/* ── Streaming caret (streamingCaret): follows the last Markdown block ────── */
-:root:not([data-bbespoke-chat-off~="caret"]) #thread-detail-timeline-panel:has([data-promptbox-submit-action]:is([aria-label="Stop run"], [aria-label^="Steer current run"]))
-  [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-bbespoke-streaming-reply]:nth-last-child(1 of [data-timeline-row-id])
-  [data-message-column] > [data-sidebar-swipe-selectable] > [data-markdown-preview]:nth-last-child(1 of [data-markdown-preview]) {
-  & > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
-  & > :is(ul, ol):last-child > li:last-child::after {
-    content: "";
-    display: inline-block;
-    width: 2px;
-    height: 12px;
-    margin-left: 3px;
-    border-radius: 1px;
-    background-color: var(--bbespoke-chat-ink);
-    transform: translateY(1px);
   }
 }
 

@@ -19,7 +19,7 @@ import { mountWhenMotionAllowed } from "./motion.ts";
 import { mountComposerMotion } from "./composer-motion.ts";
 import { mountSendMotion } from "./send-motion.ts";
 import { mountThreadGlide } from "./thread-glide.ts";
-import { StreamingCaret } from "./streaming-caret.ts";
+import { StreamingReplies } from "./streaming-reply.tsx";
 
 function ChatStyles() {
   const { values, isLoading } = useSettings();
@@ -65,10 +65,9 @@ function ChatStyles() {
       document.documentElement.removeAttribute("data-bbespoke-chat-coins-ready");
     };
   }, [coins]);
-  return null;
+  return off.includes("gaps") ? null : <StreamingReplies />;
 }
 
 export function registerChat(app: PluginApp) {
   app.slots.experimental_appOverlay({ id: "chat-styles", component: ChatStyles });
-  app.slots.experimental_threadHeaderRow({ id: "streaming-caret", component: StreamingCaret });
 }

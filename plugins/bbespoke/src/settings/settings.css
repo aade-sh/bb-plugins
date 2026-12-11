@@ -337,7 +337,6 @@ textarea.bbespoke-set-input { width: 100%; height: auto; padding: 6px 8px; resiz
 .bbespoke-set-working { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); }
 .bbespoke-set-chat code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; }
 .bbespoke-set-chat code.is-chip { padding: 0 4px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--bbespoke-set-line-2); }
-.bbespoke-set-caret { display: inline-block; width: 6px; height: 13px; margin-left: 3px; vertical-align: -2px; background: var(--foreground); animation: bbespoke-set-pulse 1s steps(1) infinite; }
 .bbespoke-set-composer {
   display: flex;
   align-items: center;

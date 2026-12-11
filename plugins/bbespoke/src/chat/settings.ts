@@ -24,7 +24,6 @@ export const TOGGLES = {
   messageActions: "actions",
   workRows: "rows",
   shimmer: "shimmer",
-  streamingCaret: "caret",
   bottomAnchor: "anchor",
   noJumps: "flow",
   workingInGaps: "gaps",

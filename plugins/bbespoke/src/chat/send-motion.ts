@@ -67,6 +67,8 @@ function mountRows(items: HTMLElement): () => void {
     }
   });
   observer.observe(items, { childList: true });
+  // The first send can mount the list and its temporary row at the same time.
+  items.querySelectorAll(':scope > [data-timeline-row-id^="optimistic-user-"]').forEach(start);
   return () => {
     observer.disconnect();
     motions.forEach((motion) => motion.cancel());

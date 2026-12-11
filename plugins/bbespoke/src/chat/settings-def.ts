@@ -36,12 +36,6 @@ export const chatSettings = {
     description: "Pill-shaped row headers, 12.5px text, monospace durations, a guide line under expanded details, smoother expand.",
     default: true,
   },
-  streamingCaret: {
-    type: "boolean",
-    label: "Chat · Streaming caret",
-    description: "A caret at the end of the reply while its text streams.",
-    default: true,
-  },
   bottomAnchor: {
     type: "boolean",
     label: "Chat · Start at the bottom",

@@ -1,4 +1,4 @@
-import { useSdk, useSettings } from "@get-bb/plugin-sdk/app";
+import { useComposers, useSdk } from "@get-bb/plugin-sdk/app";
 import { useEffect } from "react";
 import { mountChatElements } from "./motion.ts";
 
@@ -20,8 +20,7 @@ function replyRow(event: ThreadEvent): string | undefined {
   return `[data-timeline-row-id="${CSS.escape(id)}"]`;
 }
 
-// The composer reports the state of the run. The item events report the state
-// of the reply, which can finish while work from that run is still active.
+// Item events report when the reply starts and ends, even while the run stays active.
 function mountStreamingReply(sdk: Sdk, threadId: string): () => void {
   let afterSeq: number | undefined;
   let request: AbortController | undefined;
@@ -66,10 +65,15 @@ function mountStreamingReply(sdk: Sdk, threadId: string): () => void {
   };
 }
 
-export function StreamingCaret({ threadId }: { threadId: string }) {
+function StreamingReply({ threadId }: { threadId: string }) {
   const sdk = useSdk();
-  const { values } = useSettings();
-  const enabled = values?.streamingCaret !== false;
-  useEffect(() => (enabled ? mountStreamingReply(sdk, threadId) : undefined), [enabled, sdk, threadId]);
+  useEffect(() => mountStreamingReply(sdk, threadId), [sdk, threadId]);
   return null;
+}
+
+export function StreamingReplies() {
+  // Each visible thread, including a side chat once its first send creates it.
+  const composers = useComposers();
+  const threadIds = new Set(composers.flatMap(({ scope }) => scope.kind === "thread" ? [scope.threadId] : []));
+  return [...threadIds].map((threadId) => <StreamingReply key={threadId} threadId={threadId} />);
 }
