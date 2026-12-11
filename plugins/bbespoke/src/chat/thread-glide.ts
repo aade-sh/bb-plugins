@@ -3,8 +3,9 @@
 // the end, the thread glides to its new place instead of jumping there, up or
 // down. It measures what moved on screen: a row near the end that was already
 // showing. Rows that load above the screen, as when a thread opens, do not move
-// that row, so they never glide. The glide is a browser animation of the rows and
-// of bb's status lines under them, so it keeps moving while bb is busy and
+// that row, so they never glide. Opening or closing a row also skips the glide.
+// The browser animates the rows and bb's status lines under them, so the
+// glide keeps moving while bb is busy and
 // restyles nothing per frame. Your own scrolling never glides. The curve is an
 // exponential settle over CHAT_MOTION_MS, the "smooth follow" the user picked in
 // the prototype.
@@ -12,6 +13,8 @@
 import { CHAT_MOTION_MS, mountChatElements } from "./motion.ts";
 
 const ITEMS = '[data-timeline-row-list="top-level"] > [data-timeline-items]';
+const ROW = "[data-timeline-row-id]";
+const EXPANDED = "aria-expanded";
 const VIEWPORT = "[data-page-scroll-viewport]";
 const PINNED = "[data-scroll-attached]";
 const GLIDING = "data-bbespoke-chat-gliding";
@@ -73,6 +76,13 @@ function statusLines(thread: Element): HTMLElement[] {
   );
 }
 
+/** Detect a change in the row's expanded state. */
+function rowToggled({ target, oldValue }: MutationRecord): boolean {
+  if (!(target instanceof Element) || !target.closest(ROW) || target.hasAttribute("aria-haspopup")) return false;
+  const expanded = target.getAttribute(EXPANDED);
+  return oldValue !== null && expanded !== null && oldValue !== expanded;
+}
+
 function mountGlide(items: HTMLElement): () => void {
   const viewport = items.closest<HTMLElement>(VIEWPORT);
   // The thread: the row list sits two wrappers down, the status lines beside them.
@@ -81,6 +91,7 @@ function mountGlide(items: HTMLElement): () => void {
   const mountedAt = performance.now();
   let glide: Animation[] = [];
   let tops = layoutTops(items, 0);
+  let rowMotionUntil = 0;
 
   const stop = () => {
     for (const motion of glide) motion.cancel();
@@ -107,7 +118,9 @@ function mountGlide(items: HTMLElement): () => void {
     const offset = drawnOffset(items, glide.length > 0);
     const moved = movedSince(tops, offset);
     tops = layoutTops(items, offset);
-    const settled = performance.now() - mountedAt > SETTLE_MS;
+    const now = performance.now();
+    if (now < rowMotionUntil) return;
+    const settled = now - mountedAt > SETTLE_MS;
     if (glides({ moved, pinned, settled, screen: viewport.clientHeight })) start(offset - moved);
   };
 
@@ -118,9 +131,14 @@ function mountGlide(items: HTMLElement): () => void {
 
   const observer = new ResizeObserver(onResize);
   for (const part of [items, ...statusLines(thread)]) observer.observe(part);
+  const rowMotion = new MutationObserver((changes) => {
+    if (changes.some(rowToggled)) rowMotionUntil = performance.now() + CHAT_MOTION_MS;
+  });
+  rowMotion.observe(items, { attributes: true, attributeFilter: [EXPANDED], attributeOldValue: true, subtree: true });
   viewport.addEventListener("scroll", onScroll, { passive: true });
   return () => {
     observer.disconnect();
+    rowMotion.disconnect();
     viewport.removeEventListener("scroll", onScroll);
     stop();
   };
