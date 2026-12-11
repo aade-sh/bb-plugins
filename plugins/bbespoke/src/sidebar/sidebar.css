@@ -38,6 +38,24 @@
   text-box: trim-both cap alphabetic;
 }
 
+/* The grid gives the sub-session rows room to open and close. Keep the
+   transition on manual toggles so status and search updates do not animate. */
+[data-bbespoke-sub-session-panel] {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+[data-bbespoke-sub-session-panel][inert] {
+  grid-template-rows: 0fr;
+}
+[data-bbespoke-sub-session-panel] > div {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-bbespoke-sub-session-motion] > [data-bbespoke-sub-session-panel] {
+    transition: grid-template-rows 200ms var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+}
+
 /* Moving a folder (FolderDrag.tsx). The grip takes the place of the folder's
    divider at its right end while the pointer is on the heading or while the
    grip has keyboard focus. */

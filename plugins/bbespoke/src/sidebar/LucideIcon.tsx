@@ -19,6 +19,15 @@ export function MachineIcon({ name, ...props }: IconProps & { name: MachineIconN
   return <StrokeIcon markup={MACHINE_ICONS[name]} {...props} />;
 }
 
+export function SubSessionArrow({ className }: { className?: string }) {
+  return (
+    <StrokeIcon
+      className={className}
+      markup='<path d="m15 10 5 5-5 5" /> <path d="M4 5c.7 5.6 4.2 10 10 10h6" />'
+    />
+  );
+}
+
 /**
  * A 24x24 stroked icon in Lucide's style. Callers pass fixed constants from
  * lucide-icons.ts or machine-icons.ts, never user input, so writing the markup

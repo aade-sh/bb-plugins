@@ -23,13 +23,12 @@ top of the list.
 
 ## What a row shows
 
-- Top line (pinned cards only; a folder's heading names the project for the
-  rest): two-letter project mark, the
-  project name, then only a time: how long a working thread has worked (`<1m`,
-  `12m`), otherwise how long ago the thread last changed (`now`, `5m`, `3h`,
-  `2d`, `3w`, `4mo`, `1y`). A status another plugin sets shows as its words.
-- Title: always the full text color; medium weight while the thread is open,
-  unread, working, or waiting for input, normal weight otherwise.
+- Pinned cards show the project mark and name on their top line.
+- Each card shows the time beside the title. It shows how long a working thread
+  has worked (`<1m`, `12m`) or how long ago the thread last changed (`now`, `5m`,
+  `3h`, `2d`, `3w`, `4mo`, `1y`). A status from another plugin appears here as text.
+  The title uses the full text color. It uses medium weight while the thread is
+  open, unread, working, or waiting for input. It uses normal weight otherwise.
 - Bottom line: the machine (its icon when the `machineIcons` setting names it,
   else a laptop and its name), the child-thread count, and the agent icon, which wears the thread's state: a
   glowing arc that turns while working or planning, a dashed ring while queued, and a
@@ -49,10 +48,12 @@ Child threads show as one-line rows under their parent card, on an indented
 guide line: the machine, the title at the card's title size, the time,
 and the agent icon (with the same ring or badge) at the right edge;
 grandchildren indent further. The
-count on the card (`⑂ 5 ▾`) shows or hides them, remembered per browser. With
-no saved choice, a card opens while a sub-session is working, waiting for
-input, or unread, or when a search matches only a sub-session; the open
-sub-session always shows.
+count on the card has a curved arrow. Select the count to show or hide the
+sub-sessions. The list opens and closes over 200 ms.
+The reduced-motion setting makes the change immediate. The browser remembers
+the open or closed choice. With no saved choice, a card opens while a sub-session
+is working, waiting for input, or unread, or when a search matches only a
+sub-session. The open sub-session always shows.
 
 ## Monitoring marks
 
@@ -101,8 +102,8 @@ unread, queued, and monitoring threads stay in their folder. The section is
 closed by default; its heading (history icon, count on hover, chevron) opens
 it, and the choice is remembered in this browser. Open, each folder is a small
 label over one-line rows (machine, title, time, agent), newest first; a row
-with sub-sessions has the same count as a card (`⑂ 2 ▾`), which shows them
-under it. A search opens it.
+with sub-sessions has a count with a chevron (`↳ 2 ▾`). Select the count to show
+the sub-sessions. A search opens the section.
 
 ## Settings
 

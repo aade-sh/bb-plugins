@@ -1,19 +1,16 @@
 // One thread as a card, after T3 Code's sidebar, with its sub-sessions under
 // it as one-line rows while it is open. Three lines under Pinned:
-//   [CA] campfire                               11m
-//   Product cost visibility
-//   ▭  ⎇ 2 ↳ 5 ▴                                 ✳
-// and two in a project folder, whose heading already names the project:
-//   Product cost visibility                      11m
-//   ▭  ⎇ 2 ↳ 5 ▴                                 ✳
-// The "Counts" setting can move ⎇ 2 ↳ 5 ▴ to the right, before ✳.
-//      │ P2 ClickHouse on dev           ▭  1d  ✳
+//   [CA] campfire
+//   Product cost visibility                       11m
+//   ▭  ⎇ 2 ↳ 5                                      ✳
+// Cards in a project folder omit the project line. The "Counts" setting can
+// move ⎇ 2 ↳ 5 to the right, before ✳.
 // (▭: the machine's icon from the Machine icons setting; others show 💻 Name.
 //  A pulse line follows it while the thread is monitoring: see MonitorMark.
 //  Then the counts, 12px after: ⎇ 2, the open and draft PRs in the thread's
 //  work (src/prs/PrCount), and ↳ 5, its sub-sessions, 6px apart.)
 // Two text sizes only: the title, and everything else 2px smaller.
-import type { KeyboardEvent, MouseEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import {
   ThreadTitle,
   experimental_ThreadActionsContextMenu as ThreadActionsContextMenu,
@@ -21,7 +18,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import type { ListRow } from "./list-model.ts";
 import { ChildRows } from "./ChildRows.tsx";
-import { LucideIcon } from "./LucideIcon.tsx";
+import { LucideIcon, SubSessionArrow } from "./LucideIcon.tsx";
 import {
   AgentIcon,
   META_LINE,
@@ -56,8 +53,14 @@ export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChi
   const status = useResolvedStatus(thread, hidden);
   const open = useOpenThread(thread.id);
   const isActive = thread.id === activeThreadId;
+  const { panel, moving, start } = useSubSessionMotion(expanded);
+  const toggleChildren = () => {
+    start();
+    onToggleChildren();
+  };
   return (
     <div
+      data-bbespoke-sub-session-motion={moving ? "" : undefined}
       className={cx(
         "relative flex flex-col",
         showDivider &&
@@ -82,39 +85,60 @@ export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChi
             isActive ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/50",
           )}
         >
-          {showProject ? <TopLine row={row} status={status} /> : null}
+          {showProject ? <TopLine projectName={row.projectName} /> : null}
           <div className="flex min-w-0 items-baseline gap-1.5">
             <span className={cx("min-w-0 flex-1 truncate text-[length:var(--bbespoke-title)] leading-5", titleTone(thread, status, isActive))}>
               <ThreadTitle threadId={thread.id} />
             </span>
-            {/* Without the project line, the time moves up beside the title. */}
-            {showProject ? null : (
-              <span className="shrink-0 text-[length:var(--bbespoke-meta)] leading-4 text-muted-foreground">
-                <RowTime thread={thread} status={status} />
-              </span>
-            )}
+            <span className="shrink-0 text-[length:var(--bbespoke-meta)] leading-4 text-muted-foreground">
+              <RowTime thread={thread} status={status} />
+            </span>
           </div>
           <BottomLine
             row={row}
             status={status}
             provider={providerById.get(thread.providerId) ?? null}
             expanded={expanded}
-            onToggleChildren={onToggleChildren}
+            onToggleChildren={toggleChildren}
           />
         </a>
       </ThreadActionsContextMenu>
-      {expanded && row.descendants.length > 0 ? <ChildRows entries={row.descendants} /> : null}
+      {row.descendants.length > 0 ? (
+        <div ref={panel} data-bbespoke-sub-session-panel="" inert={!expanded}>
+          <div>{expanded || moving ? <ChildRows entries={row.descendants} /> : null}</div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function TopLine({ row, status }: { row: ListRow; status: PluginThreadStatus }) {
+/** Keep the rows in place until a manual close finishes. Other state changes
+ * open or close the list at once.
+ */
+function useSubSessionMotion(expanded: boolean) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [request, setRequest] = useState<{ open: boolean } | null>(null);
+  const moving = request?.open === expanded;
+
+  useLayoutEffect(() => {
+    if (!request) return;
+    const clear = () => setRequest((current) => current === request ? null : current);
+    const animation = panel.current?.getAnimations()[0];
+    if (animation) {
+      void animation.finished.then(clear, clear);
+    } else {
+      clear();
+    }
+  }, [request, moving]);
+
+  return { panel, moving, start: () => setRequest({ open: !expanded }) };
+}
+
+function TopLine({ projectName }: { projectName: string | null }) {
   return (
     <div className={cx(META_LINE, "gap-1.5")}>
-      <ProjectMark name={row.projectName} />
-      <span className="min-w-0 truncate">{row.projectName ?? "No project"}</span>
-      <span className="flex-1" />
-      <RowTime thread={row.thread} status={status} />
+      <ProjectMark name={projectName} />
+      <span className="min-w-0 truncate">{projectName ?? "No project"}</span>
     </div>
   );
 }
@@ -150,11 +174,6 @@ function BottomLine({
 }
 
 /**
- * Shows or hides the sub-sessions. It sits inside the card's link, so it stops
- * the click from also opening the thread. A span with a button role, because a
- * real <button> may not sit inside an <a>.
- */
-/**
  * The PR count and the sub-session count, 6px apart. On the left they start
  * 12px after the machine: the line's 8px gap plus 4px.
  */
@@ -164,27 +183,28 @@ function Counts({ row, expanded, onToggleChildren }: { row: ListRow; expanded: b
     <span className={cx("flex shrink-0 items-center gap-1.5", countsSide === "left" && "not-first:ml-1")}>
       <PrCount thread={row.thread} descendants={row.descendants.map((entry) => entry.thread)} rows={pullRequestRows} />
       {row.descendants.length > 0 ? (
-        <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} flush />
+        <ChildToggle count={row.descendants.length} expanded={expanded} onToggle={onToggleChildren} onCard />
       ) : null}
     </span>
   );
 }
 
 /**
- * "↳ 3 ▾": shows or hides a thread's sub-sessions; the Inactive section's rows
- * use it too. Its hover box never adds height (-my-0.5); with `flush` it adds
- * no width either, so the gaps around it in a card's line are the ones set.
+ * Shows or hides sub-sessions. Cards use one curved arrow. Inactive rows
+ * show a separate chevron. The hover box adds no height
+ * and takes up no extra width on cards.
+ * The card is a link, so the toggle has a button role and handles its own events.
  */
 export function ChildToggle({
   count,
   expanded,
   onToggle,
-  flush = false,
+  onCard = false,
 }: {
   count: number;
   expanded: boolean;
   onToggle: () => void;
-  flush?: boolean;
+  onCard?: boolean;
 }) {
   const label = `${expanded ? "Hide" : "Show"} ${count} sub-session${count === 1 ? "" : "s"}`;
   const activate = (event: MouseEvent | KeyboardEvent) => {
@@ -206,12 +226,12 @@ export function ChildToggle({
       onKeyDown={onKeyDown}
       className={cx(
         "-my-0.5 flex shrink-0 cursor-pointer items-center gap-0.5 rounded-[4px] px-1 py-0.5 tabular-nums outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-sidebar-ring",
-        flush && "-mx-1",
+        onCard && "-mx-1",
       )}
     >
-      <LucideIcon name="corner-down-right" className="size-3.5" />
+      {onCard ? <SubSessionArrow className="size-3.5" /> : <LucideIcon name="corner-down-right" className="size-3.5" />}
       <span data-bbespoke-meta-number="">{count}</span>
-      <LucideIcon name={expanded ? "chevron-up" : "chevron-down"} className="size-3" />
+      {onCard ? null : <LucideIcon name={expanded ? "chevron-up" : "chevron-down"} className="size-3" />}
     </span>
   );
 }
