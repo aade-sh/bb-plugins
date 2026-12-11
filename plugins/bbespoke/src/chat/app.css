@@ -438,8 +438,8 @@
   top: 0;
   bottom: 0;
   left: -16px;
-  width: 1px;
-  background: var(--bbespoke-chat-tree-lit);
+  width: 0;
+  border-left: 1px solid var(--bbespoke-chat-tree-lit);
   pointer-events: none;
 }
 :root:not([data-bbespoke-chat-off~="flow"]):not([data-bbespoke-chat-off~="tree"]) [data-page-scroll-viewport] :has(> div[style*="opacity: 1"]:last-child > div > .mt-4 > div > .group\/timeline-row) > div > div > [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id]:nth-last-child(1 of [data-timeline-row-id]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child::after {
@@ -641,18 +641,13 @@
   align-items: center;
 }
 /* Inside an open group, every row gets a chip's box: the same inner space, so
-   all icons line up, and the same outer space, so rows keep one rhythm. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="bundle"] .group\/timeline-row > :is(button, div.flex, div.inline-flex) {
+   all icons line up, and the same outer space, so rows keep one rhythm. Rows
+   that cannot open (Read, Searched, Listed) have no row group, so a second
+   selector finds their head. */
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="bundle"] .group\/timeline-row > :is(button, div.flex, div.inline-flex),
+:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="bundle"] [data-timeline-row-id] > .rounded-md > div.flex {
   margin-block: 2px;
-  padding-inline: 8px;
-}
-/* At the top level, a Thought row keeps its icon on the text column; its inner
-   space goes outward, so the hover box is even on both sides, like a chip's. bb
-   names a step summary after the step's first row, so a summary of a step that
-   starts with a thought has "reasoning" in its name too; it is not a Thought row. */
-:root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list="top-level"] > [data-timeline-items] > [data-timeline-row-id*="reasoning"]:not([data-timeline-row-id*=":work-summary:"]) .group\/timeline-row > button {
-  margin-inline-start: -8px;
-  padding-inline: 8px;
+  padding: 2px 8px;
 }
 :root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] .group\/timeline-row > :is(button, div.flex, div.inline-flex) .text-sm,
 :root:not([data-bbespoke-chat-off~="rows"]) [data-timeline-row-list] [data-timeline-row-id] > .rounded-md > .text-sm,
@@ -1248,7 +1243,9 @@
    into its icon (centred 14px down: 2px margin, 2px padding, half the 20px line), so strokes never stack. Colours are opaque
    (ink mixed into the background) for the same reason: where lines meet, nothing
    darkens. The running row is the current node: its curve and the trunk leading
-   down to it from the header are lit. */
+   down to it from the header are lit. Every line is a 1px border, the straight
+   ones too: at a zoom such as 110%, the screen rounds a 1px filled strip and a
+   1px border to different widths, and the trunk looked bolder than the curves. */
 :root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] {
   --bbespoke-chat-tree-dim: color-mix(in oklab, var(--ink) 22%, var(--background));
   --bbespoke-chat-tree-lit: color-mix(in oklab, var(--ink) 72%, var(--background));
@@ -1266,8 +1263,8 @@
   top: 0;
   bottom: 0;
   left: -16px;
-  width: 1px;
-  background: var(--bbespoke-chat-tree-dim);
+  width: 0;
+  border-left: 1px solid var(--bbespoke-chat-tree-dim);
   pointer-events: none;
 }
 /* The first row's trunk reaches up to meet the header. */
@@ -1296,15 +1293,25 @@
   top: -4px;
   height: 18px;
 }
-/* Current node: the running row's curve, and the path above it, light up. */
+/* Current node: the running row's curve, and the path above it, light up. A
+   border has one colour, so the running row's curve also draws the lit trunk
+   above it, as the last row's curve does, and lies over the row's own trunk,
+   which goes on unlit from where the curve leaves it. */
 :root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine)::before {
+  z-index: 1;
+  top: 0;
+  height: 14px;
   border-color: var(--bbespoke-chat-tree-lit);
 }
+:root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:first-child:has(.animate-shine)::before {
+  top: -4px;
+  height: 18px;
+}
 :root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(~ [data-timeline-row-id] .animate-shine)::after {
-  background: var(--bbespoke-chat-tree-lit);
+  border-left-color: var(--bbespoke-chat-tree-lit);
 }
 :root:not([data-bbespoke-chat-off~="tree"]) [data-timeline-row-list="bundle"] > [data-timeline-items] > [data-timeline-row-id]:has(.animate-shine):not(:last-child)::after {
-  background: linear-gradient(var(--bbespoke-chat-tree-lit) 0 14px, var(--bbespoke-chat-tree-dim) 14px);
+  top: 8px;
 }
 /* Compact work rows' straight guide line would double up with the tree. A group
    of explored files and lists puts its rows in a scroll area first; it gets the
