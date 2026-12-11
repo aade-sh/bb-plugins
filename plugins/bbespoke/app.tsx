@@ -9,7 +9,6 @@
 //   settings — the plugin's own settings page, one tab per part
 // Flexoki themes come from the manifest (package.json bb.themes), not from code.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
-import { registerAgentIcons } from "./src/agents/register.tsx";
 import { registerChat } from "./src/chat/register.tsx";
 import { registerSidebar } from "./src/sidebar/register.tsx";
 import { registerFonts } from "./src/fonts/register.tsx";
@@ -20,7 +19,6 @@ import { registerPrs } from "./src/prs/register.tsx";
 import { registerSettingsPage } from "./src/settings/register.tsx";
 
 export default definePluginApp((app) => {
-  registerAgentIcons(app);
   registerChat(app);
   registerSidebar(app);
   registerFonts(app);
