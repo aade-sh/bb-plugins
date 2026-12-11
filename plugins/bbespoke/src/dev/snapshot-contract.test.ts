@@ -20,7 +20,19 @@ test("refuses empty, non-base64, or badly typed input", () => {
 });
 
 test("methods without input accept null and nothing else", () => {
-  const validate = snapshotContract["snapshot.request"].input["~standard"].validate;
-  assert.ok("value" in validate(null));
-  assert.ok("issues" in validate({ x: 1 }));
+  for (const method of ["snapshot.request", "snapshot.list"] as const) {
+    const validate = snapshotContract[method].input["~standard"].validate;
+    assert.ok("value" in validate(null));
+    assert.ok("issues" in validate({ x: 1 }));
+  }
+});
+
+test("fetch by number requires a positive integer and uses the latest response shape", () => {
+  const get = snapshotContract["snapshot.get"];
+  const validate = get.input["~standard"].validate;
+  assert.deepEqual(validate({ id: 12 }), { value: { id: 12 } });
+  for (const input of [null, {}, { id: "12" }, { id: 0 }, { id: -1 }, { id: 1.5 }, { id: 2 ** 53 }]) {
+    assert.ok("issues" in validate(input));
+  }
+  assert.equal(get.output, snapshotContract["snapshot.latest"].output);
 });

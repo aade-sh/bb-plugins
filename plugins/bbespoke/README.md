@@ -107,6 +107,8 @@ icons drawn as Lucide. It works on page snapshots that the page scrambles
 before they leave it (every letter and digit replaced, pictures blanked), so no
 readable text is stored or read.
 
+Turn on **Dev · Page snapshots** to show the camera button in the sidebar footer, then click it to start a three-second countdown or click it again to cancel. The button shows the saved snapshot number, which you can find with `snapshot.list` and use with `snapshot.get` by passing `{ "id": 12 }` as RPC input for snapshot 12.
+
 With a bb window open, run from this folder:
 
 ```fish

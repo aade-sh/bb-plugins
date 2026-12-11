@@ -3,6 +3,8 @@
 // page with the setting on sends one scrambled snapshot of itself.
 import { useRealtime, useRpc, useSettings } from "@get-bb/plugin-sdk/app";
 import type { PluginApp } from "../plugin-app.ts";
+import { LucideIcon } from "../sidebar/LucideIcon.tsx";
+import { SnapshotCapture, type BindCaptureAction } from "./capture-button.tsx";
 import { capturePage } from "./capture.ts";
 import { SNAPSHOT_REQUEST_CHANNEL, type snapshotContract } from "./snapshot-contract.ts";
 
@@ -17,11 +19,26 @@ function SnapshotAgent() {
   return null;
 }
 
-function SnapshotGate() {
-  const { values } = useSettings();
-  return values?.devSnapshots === true ? <SnapshotAgent /> : null;
-}
-
 export function registerDev(app: PluginApp) {
+  let activate: (() => void) | undefined;
+  const bindAction: BindCaptureAction = (action) => { activate = action; };
+
+  function SnapshotGate() {
+    const { values } = useSettings();
+    if (values?.devSnapshots !== true) return null;
+    return <><SnapshotAgent /><SnapshotCapture bindAction={bindAction} /></>;
+  }
+
+  const icon = "bbespoke/capture-camera";
+  app.experimental_icons.register({
+    name: icon,
+    component: ({ className }) => <LucideIcon name="camera" className={className} />,
+  });
+  app.slots.sidebarFooterAction({
+    id: "capture-page",
+    title: "Capture page snapshot",
+    icon,
+    run: () => activate?.(),
+  });
   app.slots.experimental_appOverlay({ id: "page-snapshots", component: SnapshotGate });
 }

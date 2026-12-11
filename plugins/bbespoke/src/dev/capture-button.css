@@ -1,0 +1,17 @@
+/* The footer slot owns the control. The settings overlay supplies visibility
+   and temporary text inside that same button. */
+:root:not(:has([data-bbespoke-capture-enabled])) [data-footer-item="plugin:bbespoke/capture-page"],
+[data-footer-item="plugin:bbespoke/capture-page"] button:has(> [data-bbespoke-capture-status]) > [data-icon-root] {
+  display: none;
+}
+
+[data-bbespoke-capture-status] {
+  pointer-events: none;
+}
+
+[data-sidebar="footer"] [data-footer-item="plugin:bbespoke/capture-page"] button:has(> [data-bbespoke-capture-message]) {
+  width: max-content;
+  padding-inline: calc(var(--spacing) * 2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}

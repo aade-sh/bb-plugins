@@ -35,13 +35,33 @@ export interface SavedSnapshot {
   gzipBase64: string;
 }
 
+export interface SnapshotListItem {
+  id: number;
+  meta: SnapshotMeta;
+  /** Size of the stored base64 data in bytes. */
+  size: number;
+}
+
+export type SnapshotResult = SavedSnapshot | { id: null };
+
+const snapshotResult = schema<SnapshotResult>(() => null);
+
+function getInputProblem(value: unknown): string | null {
+  if (!isRecord(value)) return "input must be an object";
+  const { id } = value;
+  if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) return "id must be a positive integer";
+  return null;
+}
+
 export const snapshotContract = {
   "snapshot.request": { input: nothing, output: schema<{ requested: true }>(() => null) },
   "snapshot.save": {
     input: schema<{ gzipBase64: string; meta: SnapshotMeta }>(saveInputProblem),
     output: schema<{ id: number }>(() => null),
   },
-  "snapshot.latest": { input: nothing, output: schema<SavedSnapshot | { id: null }>(() => null) },
+  "snapshot.latest": { input: nothing, output: snapshotResult },
+  "snapshot.list": { input: nothing, output: schema<SnapshotListItem[]>(() => null) },
+  "snapshot.get": { input: schema<{ id: number }>(getInputProblem), output: snapshotResult },
   "snapshot.clear": { input: nothing, output: schema<{ deleted: number }>(() => null) },
   "snapshot.ping": { input: nothing, output: anything },
 };

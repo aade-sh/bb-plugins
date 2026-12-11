@@ -1,5 +1,5 @@
 // Server side of page snapshots: stores the scrambled, compressed copies the
-// page sends (the newest ten), asks open pages for one, hands back the latest,
+// page sends (the newest ten), asks open pages for one, lists and fetches copies,
 // and deletes them all when the audit has fetched what it needs. Snapshots
 // never contain readable text: the page scrambles first.
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
@@ -7,14 +7,22 @@ import {
   SNAPSHOT_REQUEST_CHANNEL,
   SNAPSHOTS_KEPT,
   snapshotContract,
-  type SavedSnapshot,
+  type SnapshotListItem,
   type SnapshotMeta,
+  type SnapshotResult,
 } from "./snapshot-contract.ts";
 
-interface Row {
+interface SnapshotRow {
   id: number;
   meta: string;
   gzip_base64: string;
+}
+
+type ListRow = Pick<SnapshotRow, "id" | "meta"> & { size: number };
+
+function readSnapshot(row: SnapshotRow | undefined): SnapshotResult {
+  if (!row) return { id: null };
+  return { id: row.id, meta: JSON.parse(row.meta) as SnapshotMeta, gzipBase64: row.gzip_base64 };
 }
 
 export function registerSnapshots(bb: BbPluginApi) {
@@ -25,6 +33,8 @@ export function registerSnapshots(bb: BbPluginApi) {
   const insert = db.prepare("INSERT INTO snapshots (meta, gzip_base64) VALUES (?, ?)");
   const prune = db.prepare("DELETE FROM snapshots WHERE id NOT IN (SELECT id FROM snapshots ORDER BY id DESC LIMIT ?)");
   const latest = db.prepare("SELECT id, meta, gzip_base64 FROM snapshots ORDER BY id DESC LIMIT 1");
+  const list = db.prepare("SELECT id, meta, length(gzip_base64) AS size FROM snapshots ORDER BY id DESC");
+  const get = db.prepare("SELECT id, meta, gzip_base64 FROM snapshots WHERE id = ?");
   const clear = db.prepare("DELETE FROM snapshots");
 
   bb.rpc.register(snapshotContract, {
@@ -38,10 +48,14 @@ export function registerSnapshots(bb: BbPluginApi) {
       bb.log.info(`page snapshot ${String(result.lastInsertRowid)} saved (${gzipBase64.length} chars)`);
       return { id: Number(result.lastInsertRowid) };
     },
-    "snapshot.latest"(): SavedSnapshot | { id: null } {
-      const row = latest.get() as Row | undefined;
-      if (!row) return { id: null };
-      return { id: row.id, meta: JSON.parse(row.meta) as SnapshotMeta, gzipBase64: row.gzip_base64 };
+    "snapshot.latest"() {
+      return readSnapshot(latest.get() as SnapshotRow | undefined);
+    },
+    "snapshot.list"(): SnapshotListItem[] {
+      return (list.all() as ListRow[]).map(({ id, meta, size }) => ({ id, meta: JSON.parse(meta) as SnapshotMeta, size }));
+    },
+    "snapshot.get"({ id }: { id: number }) {
+      return readSnapshot(get.get(id) as SnapshotRow | undefined);
     },
     "snapshot.clear"() {
       return { deleted: clear.run().changes };
