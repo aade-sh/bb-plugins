@@ -206,3 +206,8 @@
 @media (prefers-reduced-motion: reduce) {
   [data-bbespoke-tip] { animation: none; }
 }
+
+/* Amber dot on the Hidden heading when a tucked thread calls for the user. */
+[data-bbespoke-concealed-dot] {
+  background: var(--attention, var(--warning));
+}

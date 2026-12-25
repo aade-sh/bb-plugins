@@ -125,14 +125,18 @@ type FolderGroup = Extract<ListGroup, { kind: "folder" }>;
  */
 export function groupRows(rows: readonly ListRow[], sort?: FolderSort): ListGroup[] {
   const pinned: ListRow[] = [];
-  const folders = new Map<string, FolderGroup>();
-  for (const row of rows) {
-    if (row.thread.isPinned) pinned.push(row);
-    else folderOf(folders, row).rows.push(row);
-  }
+  const rest: ListRow[] = [];
+  for (const row of rows) (row.thread.isPinned ? pinned : rest).push(row);
   const head: ListGroup[] = pinned.length > 0 ? [{ kind: "pinned", key: "pinned", rows: pinned }] : [];
+  return [...head, ...groupByFolder(rest, sort)];
+}
+
+/** Groups every row by project folder, keeping pinned rows in their folder too. */
+export function groupByFolder(rows: readonly ListRow[], sort?: FolderSort): FolderGroup[] {
+  const folders = new Map<string, FolderGroup>();
+  for (const row of rows) folderOf(folders, row).rows.push(row);
   const grouped = [...folders.values()];
-  return [...head, ...(sort ? sortFolders(grouped, sort) : grouped)];
+  return sort ? sortFolders(grouped, sort) : grouped;
 }
 
 const newestStart = (folder: FolderGroup) => Math.max(...folder.rows.map((row) => row.thread.createdAt));

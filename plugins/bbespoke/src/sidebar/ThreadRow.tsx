@@ -26,6 +26,7 @@ import {
   MonitorMark,
   ProjectMark,
   RowTime,
+  concealMenuItems,
   titleTone,
   useListContext,
   useOpenThread,
@@ -47,13 +48,14 @@ export interface ThreadRowProps {
 
 export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChildren }: ThreadRowProps) {
   const { thread } = row;
-  const { activeThreadId, providerById } = useListContext();
-  // While the sub-sessions are hidden, their work and attention count toward this card.
-  const hidden = expanded ? [] : row.descendants.map((entry) => entry.thread);
-  const status = useResolvedStatus(thread, hidden);
+  const { activeThreadId, providerById, onSetConcealed } = useListContext();
+  // While the sub-sessions are closed, their work and attention count toward this card.
+  const closedChildren = expanded ? [] : row.descendants.map((entry) => entry.thread);
+  const status = useResolvedStatus(thread, closedChildren);
   const open = useOpenThread(thread.id);
   const isActive = thread.id === activeThreadId;
   const { panel, moving, start } = useSubSessionMotion(expanded);
+  const menuItems = concealMenuItems(thread.id, false, onSetConcealed);
   const toggleChildren = () => {
     start();
     onToggleChildren();
@@ -70,7 +72,7 @@ export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChi
       {/* The whole thread, not { id }: bb hands this object to its actions as is,
           and Pin and Archive read pinnedAt and archivedAt from it (a missing
           field reads as pinned and archived). */}
-      <ThreadActionsContextMenu thread={thread}>
+      <ThreadActionsContextMenu thread={thread} inline={menuItems}>
         <a
           href={thread.href}
           onClick={open}

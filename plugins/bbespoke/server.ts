@@ -8,10 +8,12 @@ import { registerKeyDocs } from "./src/keydocs/server.ts";
 import { registerSettings } from "./src/settings/server.ts";
 import { registerSnapshots } from "./src/dev/server.ts";
 import { registerMonitors } from "./src/monitor/server.ts";
+import { registerConcealed } from "./src/sidebar/concealed-server.ts";
 
 export default async function plugin(bb: BbPluginApi) {
   registerKeyDocs(bb);
   registerSettings(bb);
   registerSnapshots(bb);
   registerMonitors(bb);
+  registerConcealed(bb);
 }

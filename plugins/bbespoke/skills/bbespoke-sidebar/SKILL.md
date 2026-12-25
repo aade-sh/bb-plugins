@@ -105,6 +105,12 @@ label over one-line rows (machine, title, time, agent), newest first; a row
 with sub-sessions has a count with a chevron (`↳ 2 ▾`). Select the count to show
 the sub-sessions. A search opens the section.
 
+Right-click a thread card or Inactive row and choose Hide to move it (with its
+sub-sessions) to a closed "Hidden" section below Inactive. Open "Hidden",
+right-click a row, and choose Show to return it. The list is stored on the bb
+server, and an amber dot marks the "Hidden" heading while a tucked thread needs
+attention or has an error. A search opens "Hidden" to show matching rows.
+
 ## Settings
 
 Both are on the Sidebar tab of the plugin's settings page (Settings →

@@ -3,11 +3,13 @@ import { createContext, useContext, type MouseEvent, type ReactNode } from "reac
 import {
   experimental_ProviderIcon as ProviderIcon,
   experimental_resolveThreadStatus as resolveThreadStatus,
+  experimental_THREAD_ACTION_GROUPS as THREAD_ACTION_GROUPS,
   useBbNavigate,
   useSidebarThreadDraft,
   useSidebarThreadRowStatus,
   type PluginProvidersState,
   type PluginSidebarThread,
+  type PluginThreadActionsInlineItem,
   type PluginThreadStatus,
 } from "@get-bb/plugin-sdk/app";
 import { LucideIcon, MachineIcon } from "./LucideIcon.tsx";
@@ -36,6 +38,8 @@ export interface ListContextValue {
   pullRequestRows: Readonly<Record<string, PullRequestRow>> | undefined;
   /** The "Counts" setting: where a card's counts sit on its small line. */
   countsSide: CountsSide;
+  /** Puts a thread in Hidden or returns it to the list; absent in settings previews. */
+  onSetConcealed?: (threadId: string, concealed: boolean) => void;
   onNavigate: () => void;
 }
 
@@ -108,6 +112,28 @@ export function RowTime({ thread, status }: { thread: PluginSidebarThread; statu
       {time}
     </span>
   );
+}
+
+export type ConcealAction = "hide" | "show";
+
+/** Right-click menu entry for hiding or showing a top-level sidebar thread. */
+export function concealMenuItems(
+  threadId: string,
+  concealed: boolean,
+  onSetConcealed?: (threadId: string, concealed: boolean) => void,
+): readonly PluginThreadActionsInlineItem[] | undefined {
+  if (!onSetConcealed) return undefined;
+  return [
+    {
+      key: "bbespoke/conceal",
+      group: THREAD_ACTION_GROUPS.organize,
+      action: {
+        label: concealed ? "Show" : "Hide",
+        icon: concealed ? "bbespoke/eye" : "bbespoke/eye-off",
+        run: () => onSetConcealed(threadId, !concealed),
+      },
+    },
+  ];
 }
 
 /**

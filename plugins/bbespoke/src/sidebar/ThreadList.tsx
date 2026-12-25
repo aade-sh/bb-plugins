@@ -36,6 +36,9 @@ import { ListSearchRow } from "./SearchField.tsx";
 import { LucideIcon } from "./LucideIcon.tsx";
 import { ThreadRow } from "./ThreadRow.tsx";
 import { GroupCount, ListContext, ProjectMark, type ListContextValue, type Provider } from "./row-parts.tsx";
+import { CONCEALED_CHOICE_ID, splitConcealed } from "./concealed-model.ts";
+import { ConcealedSection } from "./ConcealedSection.tsx";
+import { useConcealedThreads } from "./use-concealed.ts";
 
 const AGE_REFRESH_MS = 30_000;
 
@@ -61,17 +64,25 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
     () => folderSortOf({ folderOrder: values.folderOrder, folderCustomOrder: values.folderCustomOrder }),
     [values.folderOrder, values.folderCustomOrder],
   );
+  const concealed = useConcealedThreads();
+  const listContext = useMemo(
+    () => ({ ...context, onSetConcealed: concealed.setConcealed }),
+    [context, concealed.setConcealed],
+  );
   const rows = useMemo(() => buildRows(threads, projects, query, keyOf), [threads, projects, query, keyOf]);
-  const split = useInactiveSplit(rows, context, activeThreadId, values.inactiveAfter, sort);
+  const tucked = useMemo(() => splitConcealed(rows, concealed.ids, sort), [rows, concealed.ids, sort]);
+  const split = useInactiveSplit(tucked.shown, context, activeThreadId, values.inactiveAfter, sort);
   const searching = query.trim() !== "";
   const groups = useMemo(() => groupRows(split.active, sort), [split.active, sort]);
-  const dragging = useFolderMoves(listRef, groups, split.inactive, sort, settings);
+  const deferredFolders = useMemo(() => [...split.inactive, ...tucked.concealed], [split.inactive, tucked.concealed]);
+  const dragging = useFolderMoves(listRef, groups, deferredFolders, sort, settings);
   const style = typeScale(values.titleSize) as CSSProperties;
   const message = listMessage({ status, isEmpty: rows.length === 0, hasQuery: searching });
   const inactiveOpen = choices.get(INACTIVE_CHOICE_ID) === true;
+  const concealedOpen = choices.get(CONCEALED_CHOICE_ID) === true;
 
   return (
-    <ListContext.Provider value={context}>
+    <ListContext.Provider value={listContext}>
       <div
         ref={listRef}
         data-bbespoke-list=""
@@ -102,6 +113,16 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
           count={split.inactiveCount}
           open={inactiveOpen || searching}
           onToggle={() => toggle(INACTIVE_CHOICE_ID, inactiveOpen)}
+          activeThreadId={activeThreadId}
+          choices={choices}
+          onToggleChildren={toggle}
+        />
+        <ConcealedSection
+          folders={tucked.concealed}
+          count={tucked.concealedCount}
+          needsYouCount={tucked.needsYouCount}
+          open={concealedOpen || searching}
+          onToggle={() => toggle(CONCEALED_CHOICE_ID, concealedOpen)}
           activeThreadId={activeThreadId}
           choices={choices}
           onToggleChildren={toggle}

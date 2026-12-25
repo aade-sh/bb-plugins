@@ -1,11 +1,21 @@
 // Sidebar: a calm thread list after T3 Code's sidebar, plus the icon rail and its compact top bar.
 import type { PluginApp } from "../plugin-app.ts";
 import "./sidebar.css";
+import { LucideIcon } from "./LucideIcon.tsx";
 import { ThreadList } from "./ThreadList.tsx";
 import { RailNavigation } from "./RailNavigation.tsx";
 import { TopBar } from "./TopBar.tsx";
 
 export function registerSidebar(app: PluginApp) {
+  app.experimental_icons?.register({
+    name: "bbespoke/eye",
+    component: ({ className }) => <LucideIcon name="eye" className={className} />,
+  });
+  app.experimental_icons?.register({
+    name: "bbespoke/eye-off",
+    component: ({ className }) => <LucideIcon name="eye-off" className={className} />,
+  });
+
   app.slots.experimental_threadList({
     id: "list",
     title: "BBespoke",

@@ -75,7 +75,7 @@ function InactiveRow({ row, activeThreadId, choices, onToggleChildren }: { row: 
     count > 0 ? <ChildToggle count={count} expanded={expanded} onToggle={() => onToggleChildren(row.thread.id, expanded)} /> : null;
   return (
     <div className="flex flex-col">
-      <ChildRow entry={{ thread: row.thread, depth: 0 }} toggle={toggle} />
+      <ChildRow entry={{ thread: row.thread, depth: 0 }} toggle={toggle} concealAction="hide" />
       {expanded ? <ChildRows entries={row.descendants} /> : null}
     </div>
   );
