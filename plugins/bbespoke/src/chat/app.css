@@ -108,11 +108,12 @@
 }
 
 /* The "Replying to" note and its quote at the top of a side chat: the note at
-   the 11.5px of other quiet notes, the quote with the bubbles' corners. */
-:root:not([data-bbespoke-chat-off~="bubbles"]) [data-bb-plugin="side-chat"] [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) {
+   the 11.5px of other quiet notes, the quote with the bubbles' corners. A side
+   chat is in bb's side-chat tab, or in the one that opens it again (sidechats/). */
+:root:not([data-bbespoke-chat-off~="bubbles"]) :is([data-bb-plugin="side-chat"], [data-bbespoke-side-chat]) [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) {
   font-size: 11.5px;
 }
-:root:not([data-bbespoke-chat-off~="bubbles"]) [data-bb-plugin="side-chat"] [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) + div.rounded-md {
+:root:not([data-bbespoke-chat-off~="bubbles"]) :is([data-bb-plugin="side-chat"], [data-bbespoke-side-chat]) [data-thread-window] span.text-xs.leading-none:has(> [data-icon="CornerDownRight"]) + div.rounded-md {
   border-radius: var(--bbespoke-chat-radius-bubble);
 }
 

@@ -1,5 +1,6 @@
 // BBespoke (plugin id bbespoke): a calmer bb UI in one plugin.
 //   chat    — the chat restyle
+//   sidechats — each thread's side chats in its Info tab
 //   sidebar — the thread list, icon rail, and compact top bar
 //   fonts   — local fonts and type tuning per browser
 //   keys    — Vimium-style keyboard control
@@ -10,6 +11,7 @@
 // Flexoki themes come from the manifest (package.json bb.themes), not from code.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { registerChat } from "./src/chat/register.tsx";
+import { registerSideChats } from "./src/sidechats/register.tsx";
 import { registerSidebar } from "./src/sidebar/register.tsx";
 import { registerFonts } from "./src/fonts/register.tsx";
 import { registerKeys } from "./src/keys/register.tsx";
@@ -20,6 +22,7 @@ import { registerSettingsPage } from "./src/settings/register.tsx";
 
 export default definePluginApp((app) => {
   registerChat(app);
+  registerSideChats(app);
   registerSidebar(app);
   registerFonts(app);
   registerKeys(app);
