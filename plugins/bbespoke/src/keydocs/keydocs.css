@@ -1,0 +1,16 @@
+/* Unpin control at the end of a Key docs row: reveals when the pointer is on
+   the row or the control has keyboard focus. */
+[data-bbespoke-keydoc-unpin] {
+  opacity: 0;
+  pointer-events: none;
+  color: var(--subtle-foreground, var(--muted-foreground));
+}
+.group:hover [data-bbespoke-keydoc-unpin],
+[data-bbespoke-keydoc-unpin]:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+[data-bbespoke-keydoc-unpin]:hover {
+  background-color: var(--state-active, var(--accent));
+  color: var(--foreground);
+}

@@ -18,6 +18,7 @@ import { registerKeys } from "./src/keys/register.tsx";
 import { registerPreview } from "./src/preview/register.tsx";
 import { registerDev } from "./src/dev/register.tsx";
 import { registerPrs } from "./src/prs/register.tsx";
+import { registerKeyDocs } from "./src/keydocs/register.tsx";
 import { registerSettingsPage } from "./src/settings/register.tsx";
 
 export default definePluginApp((app) => {
@@ -29,5 +30,6 @@ export default definePluginApp((app) => {
   registerPreview(app);
   registerDev(app);
   registerPrs(app);
+  registerKeyDocs(app);
   registerSettingsPage(app);
 });
