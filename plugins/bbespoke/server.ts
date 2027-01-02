@@ -9,6 +9,7 @@ import { registerSettings } from "./src/settings/server.ts";
 import { registerSnapshots } from "./src/dev/server.ts";
 import { registerMonitors } from "./src/monitor/server.ts";
 import { registerConcealed } from "./src/sidebar/concealed-server.ts";
+import { registerBackground } from "./src/sidebar/background-server.ts";
 
 export default async function plugin(bb: BbPluginApi) {
   registerKeyDocs(bb);
@@ -16,4 +17,5 @@ export default async function plugin(bb: BbPluginApi) {
   registerSnapshots(bb);
   registerMonitors(bb);
   registerConcealed(bb);
+  registerBackground(bb);
 }

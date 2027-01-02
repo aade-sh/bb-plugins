@@ -26,10 +26,10 @@ import {
   MonitorMark,
   ProjectMark,
   RowTime,
-  concealMenuItems,
   titleTone,
   useListContext,
   useOpenThread,
+  usePlacementMenuItems,
   useResolvedStatus,
   type Provider,
 } from "./row-parts.tsx";
@@ -48,14 +48,14 @@ export interface ThreadRowProps {
 
 export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChildren }: ThreadRowProps) {
   const { thread } = row;
-  const { activeThreadId, providerById, onSetConcealed } = useListContext();
+  const { activeThreadId, providerById } = useListContext();
   // While the sub-sessions are closed, their work and attention count toward this card.
   const closedChildren = expanded ? [] : row.descendants.map((entry) => entry.thread);
   const status = useResolvedStatus(thread, closedChildren);
   const open = useOpenThread(thread.id);
   const isActive = thread.id === activeThreadId;
   const { panel, moving, start } = useSubSessionMotion(expanded);
-  const menuItems = concealMenuItems(thread.id, false, onSetConcealed);
+  const menuItems = usePlacementMenuItems(thread.id, "listed");
   const toggleChildren = () => {
     start();
     onToggleChildren();
@@ -99,7 +99,7 @@ export function ThreadRow({ row, expanded, showDivider, showProject, onToggleChi
           <BottomLine
             row={row}
             status={status}
-            provider={providerById.get(thread.providerId) ?? null}
+            provider={providerById.get(thread.providerId)}
             expanded={expanded}
             onToggleChildren={toggleChildren}
           />
@@ -154,7 +154,7 @@ function BottomLine({
 }: {
   row: ListRow;
   status: PluginThreadStatus;
-  provider: Provider | null;
+  provider: Provider | undefined;
   expanded: boolean;
   onToggleChildren: () => void;
 }) {
@@ -170,7 +170,7 @@ function BottomLine({
       {countsSide === "left" ? counts : null}
       <span className="flex-1" />
       {countsSide === "right" ? counts : null}
-      <AgentIcon thread={row.thread} status={status} provider={provider} />
+      <AgentIcon thread={row.thread} status={status} provider={provider ?? null} />
     </div>
   );
 }

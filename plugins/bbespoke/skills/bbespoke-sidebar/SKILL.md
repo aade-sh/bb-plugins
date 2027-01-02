@@ -97,7 +97,7 @@ title, project, branch, and machine name; Escape clears it.
 Threads that sat unchanged for the `inactiveAfter` setting (in days: `0.5`
 for 12 hours, `1` to `7`, `10`, `14`, `21`, `30`, `60`, or `90`, or `never`;
 `5` by default; a slider on the settings page), counting their sub-sessions, move to an
-"Inactive" section at the bottom of the list. Pinned, open, working, waiting,
+"Inactive" section below Background. Pinned, open, working, waiting,
 unread, queued, and monitoring threads stay in their folder. The section is
 closed by default; its heading (history icon, count on hover, chevron) opens
 it, and the choice is remembered in this browser. Open, each folder is a small
@@ -105,11 +105,24 @@ label over one-line rows (machine, title, time, agent), newest first; a row
 with sub-sessions has a count with a chevron (`↳ 2 ▾`). Select the count to show
 the sub-sessions. A search opens the section.
 
-Right-click a thread card or Inactive row and choose Hide to move it (with its
-sub-sessions) to a closed "Hidden" section below Inactive. Open "Hidden",
-right-click a row, and choose Show to return it. The list is stored on the bb
-server, and an amber dot marks the "Hidden" heading while a tucked thread needs
-attention or has an error. A search opens "Hidden" to show matching rows.
+Right-click a thread card or Inactive row and choose **Move to Background**
+to move it with its sub-sessions to **Background**, above Inactive. It stays
+in Background until you choose **Remove from Background**. The heading shows
+an amber dot if a thread or sub-session needs attention or has an error.
+Otherwise, a quiet green dot shows when one has an unread result. The section
+opens during a search. It starts closed, and the browser remembers your choice.
+
+Agents can set membership with the `background.set` RPC using
+`{"threadId":"thr_…","background":true}` or remove it with `false`.
+`background.list` takes no input. Both return `{"threadIds":[…]}` from the
+server.
+
+Choose **Hide** on a thread card, Inactive row, or Background row to move it
+with its sub-sessions to **Hidden**, below Inactive. Choose **Show** in Hidden
+to return it to its usual place, including Background if it was there before.
+The server stores Hidden membership. Hidden is closed by default and opens
+during a search. An amber dot marks the heading when a thread or sub-session
+needs attention or has an error.
 
 ## Settings
 

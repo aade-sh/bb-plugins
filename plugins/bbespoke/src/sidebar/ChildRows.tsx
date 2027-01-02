@@ -10,12 +10,12 @@ import {
   AgentIcon,
   MachineMark,
   RowTime,
-  concealMenuItems,
   titleTone,
   useListContext,
   useOpenThread,
+  usePlacementMenuItems,
   useResolvedStatus,
-  type ConcealAction,
+  type ThreadPlacement,
 } from "./row-parts.tsx";
 import { cx } from "./hooks.ts";
 
@@ -36,15 +36,15 @@ export function ChildRows({ entries }: { entries: readonly ChildEntry[] }) {
   );
 }
 
-/** One thread on one line; the Inactive and Hidden sections use it too, at depth 0. */
-export function ChildRow({ entry, toggle, concealAction }: { entry: ChildEntry; toggle?: ReactNode; concealAction?: ConcealAction }) {
+/** One thread on one line, also used at depth 0 in compact sections. */
+export function ChildRow({ entry, toggle, placement }: { entry: ChildEntry; toggle?: ReactNode; placement?: ThreadPlacement }) {
   const { thread } = entry;
-  const { activeThreadId, providerById, onSetConcealed } = useListContext();
+  const { activeThreadId, providerById } = useListContext();
   // A sub-session's own children show as rows too, so none are closed behind it.
   const status = useResolvedStatus(thread, NO_HIDDEN_THREADS);
   const open = useOpenThread(thread.id);
   const isActive = thread.id === activeThreadId;
-  const menuItems = concealAction ? concealMenuItems(thread.id, concealAction === "show", onSetConcealed) : undefined;
+  const menuItems = usePlacementMenuItems(thread.id, placement);
   // The whole thread, not { id }: bb hands this object to its actions as is,
   // and Pin and Archive read pinnedAt and archivedAt from it (a missing field
   // reads as pinned and archived).

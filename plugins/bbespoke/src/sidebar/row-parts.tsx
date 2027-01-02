@@ -40,6 +40,7 @@ export interface ListContextValue {
   countsSide: CountsSide;
   /** Puts a thread in Hidden or returns it to the list; absent in settings previews. */
   onSetConcealed?: (threadId: string, concealed: boolean) => void;
+  onSetBackground?: (threadId: string, background: boolean) => void;
   onNavigate: () => void;
 }
 
@@ -114,26 +115,38 @@ export function RowTime({ thread, status }: { thread: PluginSidebarThread; statu
   );
 }
 
-export type ConcealAction = "hide" | "show";
+export type ThreadPlacement = "listed" | "background" | "hidden";
 
-/** Right-click menu entry for hiding or showing a top-level sidebar thread. */
-export function concealMenuItems(
-  threadId: string,
-  concealed: boolean,
-  onSetConcealed?: (threadId: string, concealed: boolean) => void,
-): readonly PluginThreadActionsInlineItem[] | undefined {
-  if (!onSetConcealed) return undefined;
-  return [
-    {
+/** Placement actions apply to top-level rows and move their sub-sessions with them. */
+export function usePlacementMenuItems(threadId: string, placement?: ThreadPlacement): PluginThreadActionsInlineItem[] | undefined {
+  const { onSetConcealed, onSetBackground } = useListContext();
+  if (!placement) return undefined;
+  const items: PluginThreadActionsInlineItem[] = [];
+  const hidden = placement === "hidden";
+  const background = placement === "background";
+  if (!hidden && onSetBackground) {
+    items.push({
+      key: "bbespoke/background",
+      group: THREAD_ACTION_GROUPS.organize,
+      action: {
+        label: background ? "Remove from Background" : "Move to Background",
+        icon: "bbespoke/layers-2",
+        run: () => onSetBackground(threadId, !background),
+      },
+    });
+  }
+  if (onSetConcealed) {
+    items.push({
       key: "bbespoke/conceal",
       group: THREAD_ACTION_GROUPS.organize,
       action: {
-        label: concealed ? "Show" : "Hide",
-        icon: concealed ? "bbespoke/eye" : "bbespoke/eye-off",
-        run: () => onSetConcealed(threadId, !concealed),
+        label: hidden ? "Show" : "Hide",
+        icon: hidden ? "bbespoke/eye" : "bbespoke/eye-off",
+        run: () => onSetConcealed(threadId, !hidden),
       },
-    },
-  ];
+    });
+  }
+  return items;
 }
 
 /**

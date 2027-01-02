@@ -15,6 +15,10 @@ export function registerSidebar(app: PluginApp) {
     name: "bbespoke/eye-off",
     component: ({ className }) => <LucideIcon name="eye-off" className={className} />,
   });
+  app.experimental_icons?.register({
+    name: "bbespoke/layers-2",
+    component: ({ className }) => <LucideIcon name="layers-2" className={className} />,
+  });
 
   app.slots.experimental_threadList({
     id: "list",

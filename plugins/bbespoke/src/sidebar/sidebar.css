@@ -207,7 +207,12 @@
   [data-bbespoke-tip] { animation: none; }
 }
 
-/* Amber dot on the Hidden heading when a tucked thread calls for the user. */
-[data-bbespoke-concealed-dot] {
+/* An amber dot calls for attention. Background also shows a quieter unread dot. */
+[data-bbespoke-concealed-dot],
+[data-bbespoke-background-dot="attention"] {
   background: var(--attention, var(--warning));
+}
+[data-bbespoke-background-dot="unread"] {
+  background: var(--success);
+  opacity: 0.7;
 }

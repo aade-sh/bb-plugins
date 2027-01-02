@@ -39,6 +39,9 @@ import { GroupCount, ListContext, ProjectMark, type ListContextValue, type Provi
 import { CONCEALED_CHOICE_ID, splitConcealed } from "./concealed-model.ts";
 import { ConcealedSection } from "./ConcealedSection.tsx";
 import { useConcealedThreads } from "./use-concealed.ts";
+import { BACKGROUND_CHOICE_ID, isBackgroundOpen, splitBackground } from "./background-model.ts";
+import { BackgroundSection } from "./BackgroundSection.tsx";
+import { useBackgroundThreads } from "./use-background.ts";
 
 const AGE_REFRESH_MS = 30_000;
 
@@ -65,16 +68,24 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
     [values.folderOrder, values.folderCustomOrder],
   );
   const concealed = useConcealedThreads();
+  const backgroundThreads = useBackgroundThreads();
   const listContext = useMemo(
-    () => ({ ...context, onSetConcealed: concealed.setConcealed }),
-    [context, concealed.setConcealed],
+    () => ({ ...context, onSetConcealed: concealed.setConcealed, onSetBackground: backgroundThreads.setBackground }),
+    [context, concealed.setConcealed, backgroundThreads.setBackground],
   );
   const rows = useMemo(() => buildRows(threads, projects, query, keyOf), [threads, projects, query, keyOf]);
   const tucked = useMemo(() => splitConcealed(rows, concealed.ids, sort), [rows, concealed.ids, sort]);
-  const split = useInactiveSplit(tucked.shown, context, activeThreadId, values.inactiveAfter, sort);
+  const background = useMemo(
+    () => splitBackground(tucked.shown, backgroundThreads.ids, sort),
+    [tucked.shown, backgroundThreads.ids, sort],
+  );
+  const split = useInactiveSplit(background.shown, context, activeThreadId, values.inactiveAfter, sort);
   const searching = query.trim() !== "";
   const groups = useMemo(() => groupRows(split.active, sort), [split.active, sort]);
-  const deferredFolders = useMemo(() => [...split.inactive, ...tucked.concealed], [split.inactive, tucked.concealed]);
+  const deferredFolders = useMemo(
+    () => [...background.folders, ...split.inactive, ...tucked.concealed],
+    [background.folders, split.inactive, tucked.concealed],
+  );
   const dragging = useFolderMoves(listRef, groups, deferredFolders, sort, settings);
   const style = typeScale(values.titleSize) as CSSProperties;
   const message = listMessage({ status, isEmpty: rows.length === 0, hasQuery: searching });
@@ -107,7 +118,17 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
             <DraggedHeading groups={groups} id={dragging.drag.id} />
           </FolderGhost>
         ) : null}
-        {/* A search opens it, so matches in old threads show. */}
+        <BackgroundSection
+          folders={background.folders}
+          count={background.count}
+          signal={background.signal}
+          open={isBackgroundOpen(choices, searching)}
+          onToggle={() => toggle(BACKGROUND_CHOICE_ID, choices.get(BACKGROUND_CHOICE_ID) === true)}
+          activeThreadId={activeThreadId}
+          choices={choices}
+          onToggleChildren={toggle}
+        />
+        {/* A search opens the compact sections so matches show. */}
         <InactiveSection
           folders={split.inactive}
           count={split.inactiveCount}
