@@ -21,16 +21,16 @@ export function stepId(ids: readonly string[], id: string, step: -1 | 1): string
 
 /**
  * The custom order to save: the folders in the list in their new order, then
- * the Inactive section's, then what the old order had that is not shown now.
- * Folders keep a place while all their threads are in Inactive.
+ * the folders with deferred threads, then what the old order had that is not
+ * shown now. Folders keep a place while all their threads are deferred.
  */
 export function customAfterMove(
   shown: readonly string[],
-  inactive: readonly string[],
+  deferred: readonly string[],
   previous: readonly string[],
 ): string[] {
   const order = [...shown];
-  for (const id of [...inactive, ...previous]) if (!order.includes(id)) order.push(id);
+  for (const id of [...deferred, ...previous]) if (!order.includes(id)) order.push(id);
   return order;
 }
 

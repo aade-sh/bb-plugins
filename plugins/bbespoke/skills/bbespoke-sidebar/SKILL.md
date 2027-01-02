@@ -106,8 +106,10 @@ with sub-sessions has a count with a chevron (`↳ 2 ▾`). Select the count to 
 the sub-sessions. A search opens the section.
 
 Right-click a thread card or Inactive row and choose **Move to Background**
-to move it with its sub-sessions to **Background**, above Inactive. It stays
-in Background until you choose **Remove from Background**. The heading shows
+to move it with its sub-sessions to **Background**, above Inactive. The section
+shows one list of compact rows across projects. Select a row's count to show
+its sub-sessions indented below it. It stays in Background until you choose
+**Remove from Background**. The heading shows
 an amber dot if a thread or sub-session needs attention or has an error.
 Otherwise, a quiet green dot shows when one has an unread result. The section
 opens during a search. It starts closed, and the browser remembers your choice.

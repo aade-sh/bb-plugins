@@ -1,5 +1,6 @@
 import type { BackgroundSignal } from "./background-model.ts";
-import { CompactFolders, type CompactSectionRows } from "./CompactFolders.tsx";
+import { CompactRow, type CompactRowOptions } from "./CompactFolders.tsx";
+import type { ListRow } from "./list-model.ts";
 import { LucideIcon } from "./LucideIcon.tsx";
 import { GroupCount } from "./row-parts.tsx";
 
@@ -13,13 +14,15 @@ export function BackgroundSection({
   signal,
   open,
   onToggle,
-  ...rows
+  rows,
+  ...rowOptions
 }: {
   count: number;
   signal: BackgroundSignal;
   open: boolean;
   onToggle: () => void;
-} & CompactSectionRows) {
+  rows: readonly ListRow[];
+} & Omit<CompactRowOptions, "placement">) {
   if (count === 0) return null;
   const status = signal ? `, ${SIGNAL_LABEL[signal]}` : "";
   return (
@@ -45,7 +48,11 @@ export function BackgroundSection({
           <LucideIcon name={open ? "chevron-down" : "chevron-right"} className="size-3 shrink-0 opacity-70" />
         </button>
       </h2>
-      {open ? <CompactFolders {...rows} placement="background" /> : null}
+      {open ? (
+        <div className="flex flex-col gap-0.5">
+          {rows.map((row) => <CompactRow key={row.thread.id} row={row} placement="background" {...rowOptions} />)}
+        </div>
+      ) : null}
     </section>
   );
 }

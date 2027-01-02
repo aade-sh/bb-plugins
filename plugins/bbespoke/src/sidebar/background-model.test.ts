@@ -18,20 +18,17 @@ const projects = [
   { id: "proj_b", name: "Beta", isPersonal: false, href: "/p/b", settingsHref: "/p/b/settings" },
 ];
 
-test("Background uses folder order and preserves row order in each group", () => {
+test("Background preserves list order across projects", () => {
   const rows = buildRows([
     makeThread({ id: "active-new", updatedAt: 9 }),
-    makeThread({ id: "beta", projectId: "proj_b", updatedAt: 8 }),
-    makeThread({ id: "alpha-new", updatedAt: 7 }),
+    makeThread({ id: "alpha-new", updatedAt: 8 }),
+    makeThread({ id: "beta", projectId: "proj_b", updatedAt: 7 }),
     makeThread({ id: "active-old", updatedAt: 6 }),
     makeThread({ id: "alpha-old", updatedAt: 5 }),
   ], projects, "");
-  const result = splitBackground(rows, new Set(["beta", "alpha-new", "alpha-old", "missing"]), { order: "az", custom: [] });
+  const result = splitBackground(rows, new Set(["beta", "alpha-new", "alpha-old", "missing"]));
   assert.deepEqual(result.shown.map((row) => row.thread.id), ["active-new", "active-old"]);
-  assert.deepEqual(result.folders.map((folder) => [folder.projectName, folder.rows.map((row) => row.thread.id)]), [
-    ["Alpha", ["alpha-new", "alpha-old"]],
-    ["Beta", ["beta"]],
-  ]);
+  assert.deepEqual(result.rows.map((row) => row.thread.id), ["alpha-new", "beta", "alpha-old"]);
   assert.equal(result.count, 3);
 });
 
@@ -47,7 +44,7 @@ test("Hidden takes precedence and Background keeps old rows out of Inactive", ()
     isMonitoring: () => false,
   });
   assert.deepEqual(hidden.concealed[0].rows.map((row) => row.thread.id), ["hidden"]);
-  assert.deepEqual(background.folders[0].rows.map((row) => row.thread.id), ["background"]);
+  assert.deepEqual(background.rows.map((row) => row.thread.id), ["background"]);
   assert.deepEqual(inactive.inactive[0].rows.map((row) => row.thread.id), ["inactive"]);
   assert.equal(inactive.active.length, 0);
   assert.equal(splitBackground(splitConcealed(rows, new Set()).shown, ids).count, 2);
@@ -65,7 +62,7 @@ test("a pinned parent and its descendants move together and keep their pin on re
   assert.deepEqual([...before], ["child"]);
   assert.equal(background.count, 1);
   assert.equal(background.shown.length, 0);
-  assert.deepEqual(background.folders[0].rows[0].descendants.map(({ thread }) => thread.id), ["child", "grandchild"]);
+  assert.deepEqual(background.rows[0].descendants.map(({ thread }) => thread.id), ["child", "grandchild"]);
 
   const restored = splitBackground(rows, withBackground(moved, "parent", false));
   assert.equal(restored.count, 0);
@@ -110,7 +107,7 @@ test("a search opens Background and shows a matching sub-session even after a ma
   ], projects, "SUMMARY");
   const background = splitBackground(rows, new Set(["parent", "other"]));
   assert.equal(background.count, 1);
-  const [parent] = background.folders[0].rows;
+  const [parent] = background.rows;
   assert.equal(parent.thread.id, "parent");
   assert.equal(parent.childMatchesQuery, true);
   assert.equal(isBackgroundRowExpanded(parent, null, false), true);

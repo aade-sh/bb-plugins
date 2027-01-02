@@ -14,7 +14,7 @@ export interface CompactSectionRows {
   onToggleChildren: (threadId: string, expandedNow: boolean) => void;
 }
 
-type CompactRowOptions = Omit<CompactSectionRows, "folders"> & { placement: ThreadPlacement };
+export type CompactRowOptions = Omit<CompactSectionRows, "folders"> & { placement: ThreadPlacement };
 
 export function CompactFolders({ folders, ...rowOptions }: CompactSectionRows & { placement: ThreadPlacement }) {
   return folders.map((folder) => (
@@ -27,7 +27,7 @@ export function CompactFolders({ folders, ...rowOptions }: CompactSectionRows & 
   ));
 }
 
-function CompactRow({ row, activeThreadId, choices, onToggleChildren, placement }: { row: ListRow } & CompactRowOptions) {
+export function CompactRow({ row, activeThreadId, choices, onToggleChildren, placement }: { row: ListRow } & CompactRowOptions) {
   const count = row.descendants.length;
   const expand = placement === "background" ? isBackgroundRowExpanded : isExpanded;
   const expanded = count > 0 && expand(row, activeThreadId, choices.get(row.thread.id));

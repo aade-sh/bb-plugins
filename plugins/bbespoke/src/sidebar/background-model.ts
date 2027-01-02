@@ -1,8 +1,7 @@
 // Pure placement and status rules for the Background section.
 import { rowNeedsYou } from "./concealed-model.ts";
 import { isExpanded } from "./expand-model.ts";
-import type { FolderSort } from "./folder-order.ts";
-import { groupByFolder, type ListRow } from "./list-model.ts";
+import type { ListRow } from "./list-model.ts";
 import { statusView } from "./status-model.ts";
 
 export const BACKGROUND_CHOICE_ID = "section:background";
@@ -36,13 +35,13 @@ function backgroundSignal(rows: readonly ListRow[]): BackgroundSignal {
 }
 
 /** Split after Hidden and before Inactive. Each row keeps its sub-sessions and order. */
-export function splitBackground(rows: readonly ListRow[], backgroundIds: ReadonlySet<string>, sort?: FolderSort) {
+export function splitBackground(rows: readonly ListRow[], backgroundIds: ReadonlySet<string>) {
   const shown: ListRow[] = [];
   const background: ListRow[] = [];
   for (const row of rows) (backgroundIds.has(row.thread.id) ? background : shown).push(row);
   return {
     shown,
-    folders: groupByFolder(background, sort),
+    rows: background,
     count: background.length,
     signal: backgroundSignal(background),
   };

@@ -15,7 +15,7 @@ import {
   experimental_useSidebarThreads as useSidebarThreads,
   type PluginThreadListProps,
 } from "@get-bb/plugin-sdk/app";
-import { buildRows, dividersAbove, groupRows, type ListGroup, type ListRow, type OrderKey } from "./list-model.ts";
+import { buildRows, dividersAbove, groupByFolder, groupRows, type ListGroup, type ListRow, type OrderKey } from "./list-model.ts";
 import { orderKeys, type HeldKeys } from "./order-model.ts";
 import { folderSortOf, formatCustomOrder, type FolderSort } from "./folder-order.ts";
 import { customAfterMove, inDragOrder } from "./folder-drag.ts";
@@ -76,15 +76,16 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
   const rows = useMemo(() => buildRows(threads, projects, query, keyOf), [threads, projects, query, keyOf]);
   const tucked = useMemo(() => splitConcealed(rows, concealed.ids, sort), [rows, concealed.ids, sort]);
   const background = useMemo(
-    () => splitBackground(tucked.shown, backgroundThreads.ids, sort),
-    [tucked.shown, backgroundThreads.ids, sort],
+    () => splitBackground(tucked.shown, backgroundThreads.ids),
+    [tucked.shown, backgroundThreads.ids],
   );
   const split = useInactiveSplit(background.shown, context, activeThreadId, values.inactiveAfter, sort);
   const searching = query.trim() !== "";
   const groups = useMemo(() => groupRows(split.active, sort), [split.active, sort]);
+  // Keep a place in the drag order even if all of a project's rows are deferred.
   const deferredFolders = useMemo(
-    () => [...background.folders, ...split.inactive, ...tucked.concealed],
-    [background.folders, split.inactive, tucked.concealed],
+    () => [...groupByFolder(background.rows, sort), ...split.inactive, ...tucked.concealed],
+    [background.rows, split.inactive, tucked.concealed, sort],
   );
   const dragging = useFolderMoves(listRef, groups, deferredFolders, sort, settings);
   const style = typeScale(values.titleSize) as CSSProperties;
@@ -119,7 +120,7 @@ export function ThreadList({ activeThreadId, onNavigate }: PluginThreadListProps
           </FolderGhost>
         ) : null}
         <BackgroundSection
-          folders={background.folders}
+          rows={background.rows}
           count={background.count}
           signal={background.signal}
           open={isBackgroundOpen(choices, searching)}
@@ -183,17 +184,17 @@ type FolderGroup = Extract<ListGroup, { kind: "folder" }>;
 function useFolderMoves(
   listRef: RefObject<HTMLDivElement | null>,
   groups: readonly ListGroup[],
-  inactive: readonly FolderGroup[],
+  deferredFolders: readonly FolderGroup[],
   sort: FolderSort,
   settings: PluginSettings,
 ) {
   const shown = useMemo(() => groups.flatMap((group) => (group.kind === "folder" ? [group.folderId] : [])), [groups]);
   const onDrop = useCallback(
     (order: string[]) => {
-      const custom = customAfterMove(order, inactive.map((folder) => folder.folderId), sort.custom);
+      const custom = customAfterMove(order, deferredFolders.map((folder) => folder.folderId), sort.custom);
       settings.setMany({ folderCustomOrder: formatCustomOrder(custom), folderOrder: "custom" });
     },
-    [inactive, sort.custom, settings.setMany],
+    [deferredFolders, sort.custom, settings.setMany],
   );
   return useFolderDrag(listRef, shown, onDrop);
 }
